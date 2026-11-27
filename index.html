@@ -12,7 +12,8 @@
 (function(){var t='system';try{t=localStorage.getItem('dt_theme')||'system';}catch(e){}
   var d=t==='dark'||(t==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.setAttribute('data-theme',d?'dark':'light');
-  var m=document.getElementById('meta-cs');if(m)m.setAttribute('content',d?'dark':'only light');})();
+  var m=document.getElementById('meta-cs');if(m)m.setAttribute('content',d?'dark':'only light');
+  try{var f=localStorage.getItem('dt_fs');if(f==='l'||f==='xl'){var z=Math.max(1,Math.min(f==='l'?1.15:1.3,(window.innerWidth||400)/300));document.documentElement.setAttribute('data-fs',f);document.documentElement.style.zoom=z;document.documentElement.style.setProperty('--zf',z);}}catch(e){}})();
 </script>
 <meta name="description" content="셀프세차 단계별 타이머 · 약제 희석 계산 · 코스 관리">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; media-src 'self' data: blob:">
@@ -122,7 +123,7 @@ textarea{resize:vertical;min-height:60px;line-height:1.5;}
 .rt.on .rt-dot{display:block;}
 
 /* ════ PANELS ════ */
-.root-panel{display:none;flex-direction:column;height:100dvh;padding-bottom:60px;}
+.root-panel{display:none;flex-direction:column;height:100dvh;height:calc(100dvh / var(--zf,1));padding-bottom:60px;}
 .root-panel.on{display:flex;}
 
 /* ════ 공통 헤더 ════ */
@@ -408,7 +409,8 @@ textarea{resize:vertical;min-height:60px;line-height:1.5;}
 .sc.active{grid-column:1/-1;border-color:var(--acc);box-shadow:0 0 0 1px rgba(58,125,0,.15),0 4px 20px rgba(0,0,0,.1);}
 .sc.next{grid-column:1/-1;border-color:rgba(0,112,192,.35);}
 .sc.done{background:#f0f7e8;border-color:rgba(58,125,0,.3);}
-.sc.pending{opacity:.4;}
+.sc.pending{opacity:.72;box-shadow:none;}
+.sc.pending .est-b{color:var(--tx3);}
 .sc.skipped{background:#fbf3e9;border-color:rgba(192,96,0,.28);pointer-events:none;}
 .sc.skipped::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--ora);border-radius:3px 0 0 3px;}
 .sc.skipped .ct-name{font-size:13px;color:var(--tx3);text-decoration:line-through;}
@@ -830,6 +832,116 @@ svg{display:block;}
 .fb-type.on{border-color:var(--blue);background:var(--blue2);color:var(--blue);font-weight:700;}
 @keyframes updPulse{0%,100%{box-shadow:0 0 0 0 rgba(224,134,26,.5);}50%{box-shadow:0 0 0 5px rgba(224,134,26,0);}}
 
+/* 글자 크게: 확대 후 실제 폭 기준으로 좁은 화면 규칙 적용 */
+:root.ew600 .ah-logo-txt{display:none;}
+:root.ew560 .ah-row2{display:grid;grid-template-columns:repeat(3,1fr);}
+:root.ew560 .ah-stat+.ah-stat{border-left:none;}
+:root.ew560 .ah-stat{border-bottom:1px solid var(--b1);}
+:root.ew560 .ah-stat:nth-child(3n+2),:root.ew560 .ah-stat:nth-child(3n+3){border-left:1px solid var(--b1);}
+:root.ew560 .ah-stat:nth-child(n+4){border-bottom:none;}
+:root.ew560 .ah-stat-val{font-size:15px;}
+:root.ew560 .hd-clock-lbl{font-size:10px;}
+:root.ew480 .upd-v{display:none;}
+:root.ew400 .ah-row1 .hd-clock{font-size:20px;}
+:root.ew400 .ah-row1>div:last-child{gap:6px!important;}
+:root.ew400 .btn-cfg,:root.ew400 .btn-end{padding:5px 8px;}
+:root.ew400 .btn-pause-s{font-size:12px;gap:2px;}
+:root.ew360 .ah-row1 .hd-clock{font-size:16px;}
+:root.ew360 .btn-end,:root.ew360 .btn-cfg{padding-left:7px!important;padding-right:7px!important;}
+:root.ew340 .hd-clock-lbl{display:none;}
+:root.ew340 .cmp-pick{grid-template-columns:minmax(0,1fr);}
+/* 확대 시 화면 높이 단위를 확대 비율로 나눠 실제 화면 높이에 맞춤 */
+:root[data-fs] .modal-box,:root[data-fs] .home-modal-box{max-height:calc(85vh / var(--zf,1));}
+/* 글자 크게 볼 때 남은 단계는 한 줄씩 */
+:root[data-fs] #scroll .sc.pending{grid-column:1/-1;}
+/* ══ 지난 단계: 한 줄로 접기 (눌러서 펼치기) ══ */
+#scroll .sc.done,#scroll .sc.skipped{grid-column:1/-1;box-shadow:none;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+#scroll .sc.done .ct,#scroll .sc.skipped .ct{padding:6px 10px 6px 12px;gap:7px;}
+#scroll .sc.done .nb,#scroll .sc.skipped .nb{width:20px;height:20px;font-size:10px;border-radius:5px;}
+#scroll .sc.done .ct-name,#scroll .sc.skipped .ct-name{font-size:12.5px;}
+#scroll .sc.done:not(.open) .cd,#scroll .sc.skipped:not(.open) .cd{display:none;}
+#scroll .sc.done:not(.open) .done-b,#scroll .sc.skipped:not(.open) .done-b{display:none;}
+#scroll .sc.done.open .cd,#scroll .sc.skipped.open .cd{display:flex;}
+.mini-res{display:none;font-family:var(--mono);font-size:11px;color:var(--tx2);white-space:nowrap;}
+.mini-res .fast{color:var(--grn);}.mini-res .slow{color:var(--ora);}
+#scroll .sc.done .mini-res{display:block;}
+.sc-chev{display:none;color:var(--tx3);font-size:10px;transition:transform .2s;margin-left:1px;}
+#scroll .sc.done .sc-chev,#scroll .sc.skipped .sc-chev{display:block;}
+#scroll .sc.open .sc-chev{transform:rotate(180deg);}
+#scroll .sc.done .chk{width:16px;height:16px;border-radius:5px;}
+#scroll .sc.done:not(.open) .est-b,#scroll .sc.skipped:not(.open) .est-b{display:none;}
+#scroll.on::after{content:'';grid-column:1/-1;height:55vh;}
+/* ══ 진행 바 위를 달리는 내 차 ══ */
+.pb-road{position:relative;height:34px;margin:0 0 3px;}
+.pb-car{position:absolute;bottom:0;width:64px;height:34px;left:clamp(0px, calc(100% * var(--p,0) - 46px), calc(100% - 64px));transition:left .9s cubic-bezier(.3,.8,.3,1);--dirt:1;--foam:0;--wet:0;--shine:0;}
+.pb-car>*{position:absolute;inset:0;}
+.pb-car img{width:100%;height:100%;object-fit:contain;object-position:bottom;filter:sepia(calc(var(--dirt)*.35)) saturate(calc(1 - var(--dirt)*.5)) brightness(calc(1 - var(--dirt)*.12));transition:filter .9s;}
+.pb-car .m{-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:bottom;mask-position:bottom;transition:opacity .9s;}
+.pb-car .dirt{opacity:var(--dirt);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cellipse cx='87.3' cy='79.1' rx='1.9' ry='1.4' fill='%235b4426' fill-opacity='0.80'/%3E%3Cellipse cx='10.5' cy='98.0' rx='2.0' ry='1.5' fill='%235b4426' fill-opacity='0.61'/%3E%3Cellipse cx='79.8' cy='63.9' rx='2.8' ry='2.2' fill='%235b4426' fill-opacity='0.68'/%3E%3Cellipse cx='36.0' cy='87.6' rx='1.6' ry='1.2' fill='%235b4426' fill-opacity='0.52'/%3E%3Cellipse cx='74.4' cy='44.5' rx='2.4' ry='1.9' fill='%235b4426' fill-opacity='0.55'/%3E%3Cellipse cx='63.9' cy='97.0' rx='1.9' ry='1.5' fill='%235b4426' fill-opacity='0.72'/%3E%3Cellipse cx='31.3' cy='32.8' rx='0.6' ry='0.5' fill='%235b4426' fill-opacity='0.51'/%3E%3Cellipse cx='61.6' cy='73.3' rx='1.7' ry='1.3' fill='%235b4426' fill-opacity='0.81'/%3E%3Cellipse cx='13.2' cy='61.4' rx='2.0' ry='1.6' fill='%235b4426' fill-opacity='0.46'/%3E%3Cellipse cx='0.3' cy='69.2' rx='0.8' ry='0.6' fill='%235b4426' fill-opacity='0.59'/%3E%3Cellipse cx='22.4' cy='80.3' rx='1.9' ry='1.5' fill='%235b4426' fill-opacity='0.53'/%3E%3Cellipse cx='62.4' cy='75.4' rx='0.8' ry='0.6' fill='%235b4426' fill-opacity='0.82'/%3E%3Cellipse cx='24.4' cy='55.5' rx='0.7' ry='0.6' fill='%235b4426' fill-opacity='0.71'/%3E%3Cellipse cx='87.1' cy='88.3' rx='1.5' ry='1.1' fill='%235b4426' fill-opacity='0.56'/%3E%3Cellipse cx='1.1' cy='82.9' rx='1.8' ry='1.4' fill='%235b4426' fill-opacity='0.59'/%3E%3Cellipse cx='64.6' cy='73.9' rx='2.7' ry='2.1' fill='%235b4426' fill-opacity='0.74'/%3E%3Cellipse cx='24.8' cy='92.6' rx='0.6' ry='0.5' fill='%235b4426' fill-opacity='0.66'/%3E%3Cellipse cx='40.6' cy='62.1' rx='0.7' ry='0.5' fill='%235b4426' fill-opacity='0.76'/%3E%3Cellipse cx='1.2' cy='78.9' rx='2.7' ry='2.1' fill='%235b4426' fill-opacity='0.51'/%3E%3Cellipse cx='20.0' cy='81.4' rx='1.7' ry='1.3' fill='%235b4426' fill-opacity='0.71'/%3E%3Cellipse cx='81.3' cy='57.5' rx='1.2' ry='1.0' fill='%235b4426' fill-opacity='0.57'/%3E%3Cellipse cx='4.8' cy='92.1' rx='2.4' ry='1.8' fill='%235b4426' fill-opacity='0.74'/%3E%3Cellipse cx='0.6' cy='90.5' rx='2.3' ry='1.7' fill='%235b4426' fill-opacity='0.64'/%3E%3Cellipse cx='74.2' cy='74.3' rx='1.0' ry='0.8' fill='%235b4426' fill-opacity='0.49'/%3E%3Cellipse cx='23.2' cy='43.0' rx='1.3' ry='1.0' fill='%235b4426' fill-opacity='0.75'/%3E%3Cellipse cx='69.5' cy='90.6' rx='2.2' ry='1.7' fill='%235b4426' fill-opacity='0.56'/%3E%3Cellipse cx='55.4' cy='73.5' rx='2.4' ry='1.8' fill='%235b4426' fill-opacity='0.66'/%3E%3Cellipse cx='26.5' cy='82.8' rx='2.8' ry='2.1' fill='%235b4426' fill-opacity='0.54'/%3E%3Cellipse cx='88.0' cy='38.1' rx='1.1' ry='0.9' fill='%235b4426' fill-opacity='0.54'/%3E%3Cellipse cx='74.4' cy='94.4' rx='2.3' ry='1.7' fill='%235b4426' fill-opacity='0.58'/%3E%3Cellipse cx='88.0' cy='67.8' rx='1.1' ry='0.8' fill='%235b4426' fill-opacity='0.81'/%3E%3Cellipse cx='63.1' cy='84.8' rx='2.1' ry='1.6' fill='%235b4426' fill-opacity='0.84'/%3E%3Cellipse cx='46.9' cy='90.4' rx='2.2' ry='1.7' fill='%235b4426' fill-opacity='0.79'/%3E%3Cellipse cx='43.7' cy='86.1' rx='1.9' ry='1.4' fill='%235b4426' fill-opacity='0.57'/%3E%3Cellipse cx='21.2' cy='82.0' rx='0.7' ry='0.5' fill='%235b4426' fill-opacity='0.81'/%3E%3Cellipse cx='14.5' cy='40.8' rx='0.8' ry='0.6' fill='%235b4426' fill-opacity='0.82'/%3E%3Cellipse cx='34.5' cy='54.8' rx='0.6' ry='0.5' fill='%235b4426' fill-opacity='0.47'/%3E%3Cellipse cx='69.3' cy='82.5' rx='2.2' ry='1.7' fill='%235b4426' fill-opacity='0.74'/%3E%3Cellipse cx='6.6' cy='80.6' rx='1.4' ry='1.1' fill='%235b4426' fill-opacity='0.78'/%3E%3Cellipse cx='82.0' cy='92.2' rx='0.7' ry='0.5' fill='%235b4426' fill-opacity='0.80'/%3E%3Cellipse cx='91.4' cy='94.4' rx='0.8' ry='0.6' fill='%235b4426' fill-opacity='0.53'/%3E%3Cellipse cx='11.2' cy='42.2' rx='2.5' ry='1.9' fill='%235b4426' fill-opacity='0.77'/%3E%3Cellipse cx='63.4' cy='89.8' rx='2.0' ry='1.5' fill='%235b4426' fill-opacity='0.56'/%3E%3Cellipse cx='10.0' cy='50.6' rx='2.3' ry='1.8' fill='%235b4426' fill-opacity='0.53'/%3E%3Cellipse cx='31.9' cy='72.9' rx='0.6' ry='0.4' fill='%235b4426' fill-opacity='0.55'/%3E%3Cellipse cx='28.3' cy='85.7' rx='1.4' ry='1.1' fill='%235b4426' fill-opacity='0.58'/%3E%3Cellipse cx='96.4' cy='76.8' rx='2.5' ry='1.9' fill='%235b4426' fill-opacity='0.70'/%3E%3Cellipse cx='3.1' cy='72.3' rx='1.5' ry='1.2' fill='%235b4426' fill-opacity='0.76'/%3E%3Cellipse cx='34.7' cy='85.3' rx='1.8' ry='1.4' fill='%235b4426' fill-opacity='0.54'/%3E%3Cellipse cx='86.2' cy='49.9' rx='2.4' ry='1.9' fill='%235b4426' fill-opacity='0.52'/%3E%3Cellipse cx='0.1' cy='59.6' rx='2.3' ry='1.8' fill='%235b4426' fill-opacity='0.84'/%3E%3Cellipse cx='0.4' cy='76.2' rx='1.7' ry='1.3' fill='%235b4426' fill-opacity='0.77'/%3E%3Cellipse cx='18.5' cy='76.3' rx='1.3' ry='1.0' fill='%235b4426' fill-opacity='0.78'/%3E%3Cellipse cx='26.1' cy='94.4' rx='1.2' ry='0.9' fill='%235b4426' fill-opacity='0.54'/%3E%3Cellipse cx='69.9' cy='76.5' rx='0.8' ry='0.6' fill='%235b4426' fill-opacity='0.70'/%3E%3Cellipse cx='8.1' cy='88.5' rx='2.2' ry='1.7' fill='%235b4426' fill-opacity='0.76'/%3E%3Cellipse cx='62.8' cy='69.3' rx='1.5' ry='1.1' fill='%235b4426' fill-opacity='0.61'/%3E%3Cellipse cx='89.0' cy='49.3' rx='2.6' ry='2.0' fill='%235b4426' fill-opacity='0.46'/%3E%3Cellipse cx='20.6' cy='63.8' rx='2.6' ry='2.0' fill='%235b4426' fill-opacity='0.65'/%3E%3Cellipse cx='37.9' cy='91.9' rx='1.1' ry='0.8' fill='%235b4426' fill-opacity='0.63'/%3E%3Cellipse cx='53.2' cy='87.2' rx='2.3' ry='1.8' fill='%235b4426' fill-opacity='0.71'/%3E%3Cellipse cx='34.8' cy='67.7' rx='0.9' ry='0.7' fill='%235b4426' fill-opacity='0.79'/%3E%3Cellipse cx='66.2' cy='86.7' rx='0.9' ry='0.7' fill='%235b4426' fill-opacity='0.63'/%3E%3Cellipse cx='77.3' cy='80.1' rx='0.8' ry='0.6' fill='%235b4426' fill-opacity='0.63'/%3E%3Cellipse cx='88.5' cy='62.1' rx='1.0' ry='0.7' fill='%235b4426' fill-opacity='0.57'/%3E%3Cellipse cx='70.3' cy='90.5' rx='0.9' ry='0.7' fill='%235b4426' fill-opacity='0.51'/%3E%3Cellipse cx='24.8' cy='67.6' rx='1.7' ry='1.3' fill='%235b4426' fill-opacity='0.51'/%3E%3Cellipse cx='32.8' cy='58.7' rx='2.8' ry='2.2' fill='%235b4426' fill-opacity='0.74'/%3E%3Cellipse cx='10.2' cy='95.4' rx='0.8' ry='0.6' fill='%235b4426' fill-opacity='0.60'/%3E%3Cellipse cx='98.4' cy='88.7' rx='2.2' ry='1.7' fill='%235b4426' fill-opacity='0.62'/%3E%3Cellipse cx='19.6' cy='82.6' rx='0.8' ry='0.6' fill='%235b4426' fill-opacity='0.53'/%3E%3Cellipse cx='38.8' cy='42.1' rx='1.5' ry='1.1' fill='%235b4426' fill-opacity='0.77'/%3E%3Cellipse cx='69.3' cy='76.6' rx='2.0' ry='1.5' fill='%235b4426' fill-opacity='0.64'/%3E%3Cellipse cx='14.2' cy='81.2' rx='1.5' ry='1.1' fill='%235b4426' fill-opacity='0.75'/%3E%3Cellipse cx='90.8' cy='73.2' rx='1.9' ry='1.4' fill='%235b4426' fill-opacity='0.75'/%3E%3Cellipse cx='42.1' cy='61.5' rx='2.2' ry='1.7' fill='%235b4426' fill-opacity='0.80'/%3E%3Cellipse cx='77.4' cy='85.1' rx='2.5' ry='1.9' fill='%235b4426' fill-opacity='0.72'/%3E%3Cellipse cx='64.2' cy='74.4' rx='1.3' ry='1.0' fill='%235b4426' fill-opacity='0.70'/%3E%3Cellipse cx='9.8' cy='72.7' rx='2.4' ry='1.8' fill='%235b4426' fill-opacity='0.74'/%3E%3Cellipse cx='63.0' cy='62.9' rx='1.5' ry='1.2' fill='%235b4426' fill-opacity='0.63'/%3E%3Cellipse cx='62.2' cy='72.1' rx='2.1' ry='1.6' fill='%235b4426' fill-opacity='0.82'/%3E%3Cellipse cx='18.3' cy='83.3' rx='2.3' ry='1.8' fill='%235b4426' fill-opacity='0.61'/%3E%3Cellipse cx='49.0' cy='96.2' rx='0.6' ry='0.5' fill='%235b4426' fill-opacity='0.67'/%3E%3Cellipse cx='16.1' cy='88.2' rx='2.7' ry='2.1' fill='%235b4426' fill-opacity='0.66'/%3E%3Cellipse cx='10.1' cy='79.9' rx='1.8' ry='1.4' fill='%235b4426' fill-opacity='0.74'/%3E%3Cellipse cx='51.2' cy='82.7' rx='2.5' ry='1.9' fill='%235b4426' fill-opacity='0.66'/%3E%3Cellipse cx='41.0' cy='94.6' rx='1.0' ry='0.8' fill='%235b4426' fill-opacity='0.72'/%3E%3Cellipse cx='39.2' cy='87.5' rx='0.8' ry='0.6' fill='%235b4426' fill-opacity='0.84'/%3E%3Cellipse cx='35.5' cy='45.7' rx='1.2' ry='0.9' fill='%235b4426' fill-opacity='0.61'/%3E%3Cellipse cx='1.3' cy='72.6' rx='1.5' ry='1.2' fill='%235b4426' fill-opacity='0.73'/%3E%3Cellipse cx='35.2' cy='63.9' rx='1.0' ry='0.8' fill='%235b4426' fill-opacity='0.75'/%3E%3Cellipse cx='94.0' cy='77.8' rx='1.0' ry='0.8' fill='%235b4426' fill-opacity='0.77'/%3E%3Cellipse cx='39.2' cy='60.3' rx='0.8' ry='0.6' fill='%235b4426' fill-opacity='0.76'/%3E%3Cellipse cx='81.0' cy='82.5' rx='1.6' ry='1.2' fill='%235b4426' fill-opacity='0.67'/%3E%3Cellipse cx='22.6' cy='95.5' rx='1.3' ry='1.0' fill='%235b4426' fill-opacity='0.71'/%3E%3Cellipse cx='81.9' cy='89.5' rx='1.6' ry='1.2' fill='%235b4426' fill-opacity='0.57'/%3E%3Cellipse cx='54.8' cy='53.3' rx='2.5' ry='1.9' fill='%235b4426' fill-opacity='0.59'/%3E%3Cellipse cx='85.1' cy='64.1' rx='1.4' ry='1.1' fill='%235b4426' fill-opacity='0.55'/%3E%3Cellipse cx='42.6' cy='58.4' rx='0.5' ry='0.4' fill='%235b4426' fill-opacity='0.74'/%3E%3Cellipse cx='28.1' cy='62.6' rx='1.2' ry='0.9' fill='%235b4426' fill-opacity='0.64'/%3E%3Cellipse cx='42.8' cy='82.6' rx='2.1' ry='1.6' fill='%235b4426' fill-opacity='0.59'/%3E%3Cellipse cx='92.9' cy='90.9' rx='0.7' ry='0.5' fill='%235b4426' fill-opacity='0.78'/%3E%3Cellipse cx='90.6' cy='88.3' rx='0.8' ry='0.7' fill='%235b4426' fill-opacity='0.78'/%3E%3Cellipse cx='63.3' cy='38.1' rx='0.5' ry='0.4' fill='%235b4426' fill-opacity='0.83'/%3E%3Cellipse cx='65.6' cy='62.9' rx='0.8' ry='0.6' fill='%235b4426' fill-opacity='0.51'/%3E%3Cellipse cx='23.4' cy='88.0' rx='1.3' ry='1.0' fill='%235b4426' fill-opacity='0.51'/%3E%3Cellipse cx='90.4' cy='88.6' rx='0.9' ry='0.7' fill='%235b4426' fill-opacity='0.81'/%3E%3Cellipse cx='60.8' cy='88.2' rx='2.1' ry='1.6' fill='%235b4426' fill-opacity='0.81'/%3E%3Cellipse cx='78.8' cy='90.3' rx='1.0' ry='0.8' fill='%235b4426' fill-opacity='0.73'/%3E%3Cellipse cx='53.1' cy='86.7' rx='1.5' ry='1.2' fill='%235b4426' fill-opacity='0.80'/%3E%3Cellipse cx='55.5' cy='63.9' rx='1.1' ry='0.8' fill='%235b4426' fill-opacity='0.51'/%3E%3Cellipse cx='49.3' cy='45.9' rx='1.6' ry='1.2' fill='%235b4426' fill-opacity='0.51'/%3E%3Cellipse cx='49.1' cy='76.5' rx='1.8' ry='1.4' fill='%235b4426' fill-opacity='0.80'/%3E%3Cellipse cx='0.7' cy='90.4' rx='1.6' ry='1.2' fill='%235b4426' fill-opacity='0.68'/%3E%3Cellipse cx='66.5' cy='90.4' rx='1.4' ry='1.1' fill='%235b4426' fill-opacity='0.62'/%3E%3Cellipse cx='96.1' cy='48.1' rx='2.0' ry='1.5' fill='%235b4426' fill-opacity='0.70'/%3E%3Cellipse cx='2.9' cy='81.4' rx='2.1' ry='1.6' fill='%235b4426' fill-opacity='0.82'/%3E%3Cellipse cx='33.0' cy='96.8' rx='1.7' ry='1.3' fill='%235b4426' fill-opacity='0.64'/%3E%3Cellipse cx='89.8' cy='42.1' rx='2.2' ry='1.7' fill='%235b4426' fill-opacity='0.70'/%3E%3Cellipse cx='33.9' cy='91.2' rx='1.4' ry='1.1' fill='%235b4426' fill-opacity='0.64'/%3E%3Cellipse cx='52.6' cy='87.8' rx='1.0' ry='0.8' fill='%235b4426' fill-opacity='0.62'/%3E%3Cellipse cx='42.2' cy='79.0' rx='2.5' ry='1.9' fill='%235b4426' fill-opacity='0.57'/%3E%3Cellipse cx='82.8' cy='71.9' rx='1.7' ry='1.3' fill='%235b4426' fill-opacity='0.56'/%3E%3Cellipse cx='50.6' cy='96.3' rx='2.1' ry='1.6' fill='%235b4426' fill-opacity='0.77'/%3E%3Cellipse cx='33.1' cy='67.1' rx='1.2' ry='0.9' fill='%235b4426' fill-opacity='0.68'/%3E%3Cellipse cx='63.5' cy='88.3' rx='0.6' ry='0.5' fill='%235b4426' fill-opacity='0.74'/%3E%3Cellipse cx='88.6' cy='78.7' rx='0.6' ry='0.5' fill='%235b4426' fill-opacity='0.57'/%3E%3Cellipse cx='0.6' cy='58.7' rx='2.7' ry='2.1' fill='%235b4426' fill-opacity='0.69'/%3E%3Cellipse cx='65.8' cy='88.5' rx='2.6' ry='2.0' fill='%235b4426' fill-opacity='0.69'/%3E%3Cellipse cx='61.7' cy='82.2' rx='2.1' ry='1.7' fill='%235b4426' fill-opacity='0.69'/%3E%3Cellipse cx='68.1' cy='60.4' rx='2.1' ry='1.6' fill='%235b4426' fill-opacity='0.63'/%3E%3Cellipse cx='76.3' cy='51.0' rx='0.9' ry='0.7' fill='%235b4426' fill-opacity='0.46'/%3E%3Cellipse cx='77.5' cy='93.1' rx='2.1' ry='1.6' fill='%235b4426' fill-opacity='0.60'/%3E%3Cellipse cx='82.3' cy='88.4' rx='1.8' ry='1.4' fill='%235b4426' fill-opacity='0.55'/%3E%3Cellipse cx='30.2' cy='72.8' rx='1.3' ry='1.0' fill='%235b4426' fill-opacity='0.62'/%3E%3Cellipse cx='64.2' cy='93.9' rx='0.6' ry='0.5' fill='%235b4426' fill-opacity='0.68'/%3E%3Cellipse cx='3.9' cy='52.7' rx='2.4' ry='1.9' fill='%235b4426' fill-opacity='0.68'/%3E%3Cellipse cx='91.9' cy='74.0' rx='0.6' ry='0.4' fill='%235b4426' fill-opacity='0.60'/%3E%3Cellipse cx='59.2' cy='94.1' rx='2.8' ry='2.2' fill='%235b4426' fill-opacity='0.64'/%3E%3Cellipse cx='41.2' cy='51.0' rx='2.0' ry='1.6' fill='%235b4426' fill-opacity='0.53'/%3E%3C/svg%3E") 0 0/100% 100%,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.35' numOctaves='2' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 .42  0 0 0 0 .34  0 0 0 0 .22  0 0 0 -3 1.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/100% 100%,linear-gradient(to top,rgba(90,68,38,.9) 0%,rgba(110,88,55,.45) 30%,rgba(150,130,100,.28) 60%,rgba(150,130,100,.18) 100%);}
+.pb-car .foam{opacity:var(--foam);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Ccircle cx='25.4' cy='54.0' r='2.0' fill='white' fill-opacity='0.87' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='61.8' cy='28.5' r='1.2' fill='white' fill-opacity='0.92' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='27.4' cy='40.6' r='3.4' fill='white' fill-opacity='0.84' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='81.6' cy='51.5' r='2.6' fill='white' fill-opacity='0.78' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='62.7' cy='68.4' r='2.4' fill='white' fill-opacity='0.90' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='66.1' cy='28.4' r='2.9' fill='white' fill-opacity='0.87' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='31.3' cy='24.3' r='3.1' fill='white' fill-opacity='0.84' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='70.6' cy='69.0' r='2.8' fill='white' fill-opacity='0.93' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='40.1' cy='64.6' r='2.2' fill='white' fill-opacity='0.94' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='85.6' cy='31.5' r='1.5' fill='white' fill-opacity='0.79' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='93.8' cy='49.9' r='2.6' fill='white' fill-opacity='0.81' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='50.7' cy='47.9' r='2.0' fill='white' fill-opacity='0.87' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='57.9' cy='70.8' r='2.7' fill='white' fill-opacity='0.94' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='83.5' cy='80.7' r='2.7' fill='white' fill-opacity='0.78' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='83.9' cy='76.4' r='3.2' fill='white' fill-opacity='0.86' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='70.1' cy='39.3' r='3.0' fill='white' fill-opacity='0.86' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='29.8' cy='28.3' r='3.1' fill='white' fill-opacity='0.95' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='11.3' cy='64.5' r='2.1' fill='white' fill-opacity='0.78' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='30.6' cy='63.0' r='3.1' fill='white' fill-opacity='0.76' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='60.8' cy='26.2' r='2.8' fill='white' fill-opacity='0.82' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='85.8' cy='78.6' r='2.3' fill='white' fill-opacity='0.95' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='32.1' cy='29.7' r='2.5' fill='white' fill-opacity='0.76' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='21.6' cy='48.8' r='2.5' fill='white' fill-opacity='0.78' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='7.0' cy='68.3' r='1.9' fill='white' fill-opacity='0.94' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='87.3' cy='47.5' r='2.2' fill='white' fill-opacity='0.85' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='63.5' cy='55.9' r='2.4' fill='white' fill-opacity='0.87' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='91.4' cy='52.7' r='2.1' fill='white' fill-opacity='0.89' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='25.3' cy='44.0' r='3.4' fill='white' fill-opacity='0.85' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='54.6' cy='20.7' r='2.1' fill='white' fill-opacity='0.87' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='4.9' cy='56.6' r='2.6' fill='white' fill-opacity='0.76' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='62.0' cy='51.1' r='2.7' fill='white' fill-opacity='0.82' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='69.5' cy='61.5' r='1.2' fill='white' fill-opacity='0.76' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='66.5' cy='76.2' r='1.8' fill='white' fill-opacity='0.84' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='58.7' cy='44.9' r='2.0' fill='white' fill-opacity='0.81' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='37.7' cy='55.9' r='1.9' fill='white' fill-opacity='0.83' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='75.6' cy='23.7' r='2.5' fill='white' fill-opacity='0.90' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='32.1' cy='40.0' r='3.0' fill='white' fill-opacity='0.80' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='20.6' cy='49.9' r='2.7' fill='white' fill-opacity='0.77' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='33.3' cy='45.6' r='3.0' fill='white' fill-opacity='0.84' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='83.4' cy='36.8' r='1.9' fill='white' fill-opacity='0.88' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='86.2' cy='50.5' r='1.7' fill='white' fill-opacity='0.77' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='52.8' cy='38.1' r='3.0' fill='white' fill-opacity='0.92' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='20.3' cy='42.9' r='3.0' fill='white' fill-opacity='0.88' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='78.8' cy='46.1' r='1.5' fill='white' fill-opacity='0.81' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='77.6' cy='42.6' r='2.0' fill='white' fill-opacity='0.83' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='42.5' cy='48.9' r='3.2' fill='white' fill-opacity='0.78' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='3.4' cy='74.1' r='3.1' fill='white' fill-opacity='0.95' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='43.8' cy='74.8' r='3.2' fill='white' fill-opacity='0.79' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='73.1' cy='66.5' r='2.7' fill='white' fill-opacity='0.85' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='30.2' cy='45.9' r='1.7' fill='white' fill-opacity='0.76' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='58.3' cy='43.3' r='3.0' fill='white' fill-opacity='0.76' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='87.9' cy='59.6' r='3.2' fill='white' fill-opacity='0.93' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='87.6' cy='55.2' r='1.2' fill='white' fill-opacity='0.90' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='19.2' cy='44.0' r='2.7' fill='white' fill-opacity='0.85' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='41.9' cy='73.7' r='2.5' fill='white' fill-opacity='0.82' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='26.7' cy='68.0' r='2.2' fill='white' fill-opacity='0.91' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='36.1' cy='38.5' r='2.4' fill='white' fill-opacity='0.91' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='19.1' cy='64.1' r='3.2' fill='white' fill-opacity='0.91' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='80.4' cy='19.6' r='2.6' fill='white' fill-opacity='0.92' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='7.7' cy='42.6' r='1.8' fill='white' fill-opacity='0.86' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='42.8' cy='51.4' r='2.9' fill='white' fill-opacity='0.75' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='8.2' cy='33.8' r='1.5' fill='white' fill-opacity='0.76' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='94.6' cy='67.5' r='1.4' fill='white' fill-opacity='0.85' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='32.7' cy='44.7' r='2.0' fill='white' fill-opacity='0.88' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='58.1' cy='46.8' r='1.6' fill='white' fill-opacity='0.82' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='14.6' cy='54.4' r='2.8' fill='white' fill-opacity='0.83' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='10.5' cy='37.4' r='2.0' fill='white' fill-opacity='0.87' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='76.6' cy='47.6' r='3.0' fill='white' fill-opacity='0.87' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='43.6' cy='47.3' r='2.3' fill='white' fill-opacity='0.89' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='42.5' cy='59.7' r='2.2' fill='white' fill-opacity='0.80' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='53.4' cy='59.7' r='1.4' fill='white' fill-opacity='0.83' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='43.0' cy='69.1' r='3.3' fill='white' fill-opacity='0.82' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='87.4' cy='64.0' r='1.8' fill='white' fill-opacity='0.84' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='14.6' cy='65.2' r='2.7' fill='white' fill-opacity='0.93' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='77.5' cy='58.6' r='2.8' fill='white' fill-opacity='0.86' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='12.7' cy='55.6' r='1.2' fill='white' fill-opacity='0.78' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='75.8' cy='26.1' r='1.4' fill='white' fill-opacity='0.77' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='85.8' cy='37.4' r='1.3' fill='white' fill-opacity='0.92' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='14.4' cy='66.9' r='2.7' fill='white' fill-opacity='0.92' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='92.5' cy='55.3' r='3.0' fill='white' fill-opacity='0.76' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='75.1' cy='52.8' r='2.8' fill='white' fill-opacity='0.77' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='73.4' cy='73.3' r='1.3' fill='white' fill-opacity='0.81' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='56.0' cy='66.0' r='1.7' fill='white' fill-opacity='0.79' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='26.5' cy='56.6' r='2.9' fill='white' fill-opacity='0.83' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='37.5' cy='48.3' r='2.0' fill='white' fill-opacity='0.83' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='10.8' cy='52.4' r='3.3' fill='white' fill-opacity='0.83' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='73.3' cy='36.2' r='2.7' fill='white' fill-opacity='0.90' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='66.3' cy='53.1' r='2.3' fill='white' fill-opacity='0.88' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='87.4' cy='35.4' r='1.4' fill='white' fill-opacity='0.90' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='89.2' cy='53.1' r='2.2' fill='white' fill-opacity='0.89' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='20.5' cy='42.4' r='1.6' fill='white' fill-opacity='0.87' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='32.6' cy='40.5' r='2.7' fill='white' fill-opacity='0.94' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='30.8' cy='60.1' r='2.1' fill='white' fill-opacity='0.92' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='58.0' cy='42.4' r='1.7' fill='white' fill-opacity='0.75' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='48.1' cy='47.7' r='1.6' fill='white' fill-opacity='0.82' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='33.3' cy='63.2' r='1.5' fill='white' fill-opacity='0.95' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='48.1' cy='56.0' r='2.2' fill='white' fill-opacity='0.92' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='80.2' cy='54.5' r='2.3' fill='white' fill-opacity='0.89' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='83.5' cy='48.5' r='2.8' fill='white' fill-opacity='0.94' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='46.9' cy='40.4' r='1.7' fill='white' fill-opacity='0.89' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='66.5' cy='75.7' r='3.1' fill='white' fill-opacity='0.80' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='20.8' cy='41.9' r='1.6' fill='white' fill-opacity='0.89' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='83.7' cy='70.5' r='1.8' fill='white' fill-opacity='0.92' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='32.5' cy='49.4' r='2.8' fill='white' fill-opacity='0.77' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='11.7' cy='66.3' r='1.8' fill='white' fill-opacity='0.82' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='57.5' cy='58.9' r='1.2' fill='white' fill-opacity='0.82' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='44.0' cy='51.9' r='1.7' fill='white' fill-opacity='0.87' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='92.8' cy='48.1' r='2.4' fill='white' fill-opacity='0.77' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='28.8' cy='58.5' r='1.4' fill='white' fill-opacity='0.93' stroke='%23b9cfe2' stroke-width='.5'/%3E%3Ccircle cx='88.4' cy='31.5' r='3.3' fill='white' fill-opacity='0.82' stroke='%23b9cfe2' stroke-width='.5'/%3E%3C/svg%3E") 0 0/100% 100%,linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.12));}
+.pb-car .wet{opacity:var(--wet);background:
+ radial-gradient(ellipse 1.6% 3% at 18% 38%,rgba(255,255,255,.95) 40%,rgba(120,170,220,.6) 60%,transparent 70%),radial-gradient(ellipse 1.2% 2.4% at 30% 55%,rgba(255,255,255,.95) 40%,rgba(120,170,220,.6) 60%,transparent 70%),radial-gradient(ellipse 1.5% 3% at 46% 34%,rgba(255,255,255,.95) 40%,rgba(120,170,220,.6) 60%,transparent 70%),radial-gradient(ellipse 1.3% 2.6% at 58% 58%,rgba(255,255,255,.95) 40%,rgba(120,170,220,.6) 60%,transparent 70%),radial-gradient(ellipse 1.6% 3% at 70% 40%,rgba(255,255,255,.95) 40%,rgba(120,170,220,.6) 60%,transparent 70%),radial-gradient(ellipse 1.2% 2.4% at 84% 52%,rgba(255,255,255,.95) 40%,rgba(120,170,220,.6) 60%,transparent 70%),radial-gradient(ellipse 1.1% 2.2% at 38% 62%,rgba(255,255,255,.95) 40%,rgba(120,170,220,.6) 60%,transparent 70%),linear-gradient(180deg,rgba(150,200,255,.18),rgba(150,200,255,.05));}
+.pb-car .gloss{opacity:var(--shine);background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.75) 42%,transparent 54%);mix-blend-mode:screen;}
+.pb-car .gloss{mix-blend-mode:screen;}
+.pb-car.fin .gloss{animation:pbGloss 1.6s ease-out 2;}
+@keyframes pbGloss{0%{background-position:-80px 0;}100%{background-position:80px 0;}}
+.pb-road::before{content:'';position:absolute;left:0;right:0;bottom:-1px;height:0;}
+.bar-t{height:4px;}
+:root[data-theme="dark"] .pb-car .dirt{filter:brightness(1.15);}
+/* ══ 내 차고 (세차 횟수 등급) ══ */
+.gar-card{display:flex;align-items:center;gap:12px;background:var(--s1);border:1px solid var(--b2);border-radius:var(--rl);padding:10px 12px 10px 10px;box-shadow:var(--shadow);cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.gar-card:active{transform:scale(.99);}
+.gar-car{width:104px;height:54px;flex-shrink:0;display:flex;align-items:flex-end;justify-content:center;}
+.gar-car img{max-width:100%;max-height:100%;object-fit:contain;display:block;}
+.gar-car.lock img,.gar-cell.lock img,.lvup-next.lock img{filter:brightness(0);opacity:.15;}
+:root[data-theme="dark"] .gar-car.lock img,:root[data-theme="dark"] .gar-cell.lock img,:root[data-theme="dark"] .lvup-next.lock img{filter:brightness(0) invert(1);opacity:.13;}
+.gar-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;}
+.gar-t{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gar-lv{font-family:var(--mono);font-size:11px;color:var(--acc);font-weight:700;margin-right:5px;}
+.gar-s{font-size:12px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gar-s b{color:var(--acc);}
+.gar-bar{height:6px;background:var(--s3);border-radius:3px;overflow:hidden;}
+.gar-bar>i{display:block;height:100%;background:var(--acc);border-radius:3px;transition:width .7s cubic-bezier(.2,.8,.2,1);}
+.gar-next{width:58px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--tx3);font-family:var(--mono);}
+.gar-next .gar-car{width:58px;height:30px;position:relative;}
+.gar-next .q{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--tx3);font-family:var(--sans);}
+@container (max-width:360px){.gar-next{display:none;}.gar-car{width:84px;height:46px;}}
+.gar-wrap{container-type:inline-size;}
+.gar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;}
+.gar-cell{background:var(--s2);border:1.5px solid var(--b2);border-radius:12px;padding:20px 8px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;}
+.gar-cell .im{height:58px;width:100%;display:flex;align-items:flex-end;justify-content:center;}
+.gar-cell .im img{max-width:100%;max-height:100%;object-fit:contain;}
+.gar-cell .nm{font-size:12.5px;font-weight:700;margin-top:2px;}
+.gar-cell .rq{font-size:10.5px;font-family:var(--mono);color:var(--tx3);}
+.gar-cell .bd{position:absolute;top:6px;left:8px;font-family:var(--mono);font-size:10px;font-weight:700;color:var(--tx3);}
+.gar-cell .tag{position:absolute;top:5px;right:6px;font-size:10px;font-weight:700;border-radius:6px;padding:1px 6px;}
+.gar-cell.cur{border-color:var(--acc);background:var(--acc3);}
+.gar-cell.cur .bd{color:var(--acc);}
+.gar-cell.cur .tag{background:var(--accfill);color:#fff;}
+.gar-cell.next{border-style:dashed;border-color:var(--acc);}
+.gar-cell.next .tag{color:var(--acc);background:var(--acc2);}
+.gar-cell.lock .nm{color:var(--tx3);}
+.gar-head{display:flex;align-items:center;gap:12px;background:var(--s2);border-radius:12px;padding:12px;}
+.gar-head .big{font-size:26px;font-weight:800;font-family:var(--mono);color:var(--acc);line-height:1;}
+.gar-rule{font-size:11.5px;color:var(--tx2);background:var(--s2);border-radius:10px;padding:10px 12px;line-height:1.65;}
+#done-garage{width:100%;max-width:420px;display:none;}
+.dg-box{background:var(--s1);border:1.5px solid var(--b2);border-radius:var(--rl);padding:10px 12px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);}
+.dg-box.ok{border-color:var(--acc);}
+.dg-box .gar-car{width:88px;height:46px;}
+#lvup-ov{position:fixed;inset:0;z-index:650;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;padding:24px;}
+#lvup-ov.show{display:flex;}
+.lvup-box{background:var(--s1);border-radius:22px;padding:22px 20px 18px;width:100%;max-width:340px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 12px 40px rgba(0,0,0,.3);animation:pop .45s cubic-bezier(.34,1.56,.64,1);}
+.lvup-k{font-size:12px;font-weight:700;color:var(--acc);font-family:var(--mono);letter-spacing:.08em;}
+.lvup-t{font-size:20px;font-weight:800;}
+.lvup-stage{position:relative;width:100%;height:120px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;border-radius:14px;background:radial-gradient(ellipse at 50% 85%,var(--acc2),transparent 70%);}
+.lvup-stage img{max-width:86%;max-height:112px;object-fit:contain;animation:lvDrive .8s cubic-bezier(.2,.9,.25,1) both;}
+.lvup-stage::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);animation:lvShine 1.1s .7s ease-out both;}
+@keyframes lvDrive{from{transform:translateX(-120%);}to{transform:translateX(0);}}
+@keyframes lvShine{from{left:-60%;}to{left:130%;}}
+.lvup-s{font-size:13px;color:var(--tx2);line-height:1.5;}
+.lvup-next{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--tx3);background:var(--s2);border-radius:10px;padding:6px 10px;}
+.lvup-next .gar-car{width:56px;height:28px;}
+
 /* ══ 다크 테마 ══ */
 :root[data-theme="dark"]{
   color-scheme:dark;
@@ -931,6 +1043,11 @@ svg{display:block;}
         </div>
         <button class="btn-resume-end" onclick="endFromBanner()">종료</button>
         <button class="btn-resume" onclick="resumeSession()">이어하기</button>
+      </div>
+
+      <!-- 0. 내 차고 -->
+      <div class="home-sec gar-wrap" id="gar-sec">
+        <div class="gar-card" id="gar-card" onclick="openGarage()"></div>
       </div>
 
       <!-- 1. 예약 시간 -->
@@ -1040,6 +1157,7 @@ svg{display:block;}
     <div id="prog-view" style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
       <div class="pb">
         <div class="pb-meta"><span id="pblbl">0 / 0 단계 완료</span><span class="pct" id="pbpct">0%</span></div>
+        <div class="pb-road" id="pb-road"><div class="pb-car" id="pb-car"><img id="pb-car-img" alt=""><div class="m dirt"></div><div class="m foam"></div><div class="m wet"></div><div class="m gloss"></div></div></div>
         <div class="bar-t"><div class="bar-f" id="barf"></div></div>
       </div>
       <div id="scroll"></div>
@@ -1062,6 +1180,7 @@ svg{display:block;}
   <div class="done-icon" id="done-icon">✓</div>
   <div class="done-title" id="done-title">세차 완료! 🎉</div>
   <div class="done-stats" id="donestats"></div>
+  <div id="done-garage"></div>
 
   <!-- 시간 업데이트 박스 -->
   <div id="done-update-box" style="display:none;width:100%;max-width:420px;background:var(--s1);border:1.5px solid var(--b2);border-radius:var(--rl);padding:14px 16px;display:none;flex-direction:column;gap:8px;box-shadow:var(--shadow);">
@@ -1194,6 +1313,12 @@ svg{display:block;}
       <div class="io-desc vo-note">햇빛이 강한 야외에서는 '밝게'가, 실내·야간 세차에서는 '어둡게'가 잘 보여요.</div>
     </div>
 
+    <div class="io-box" id="fs-box">
+      <div class="io-title">🔠 글자 크기</div>
+      <div class="vo-row"><span class="vo-lbl">크기</span><div class="vo-seg" id="fs-seg"><button type="button" data-v="m">보통</button><button type="button" data-v="l">크게</button><button type="button" data-v="xl">아주 크게</button></div></div>
+      <div class="io-desc vo-note">글자와 버튼이 화면 전체에서 함께 커져요. 크게 할수록 한 화면에 보이는 내용은 줄어들어요.</div>
+    </div>
+
     <div class="io-box" id="awake-box">
       <div class="io-title">💡 화면 켜짐 유지</div>
       <div class="vo-row"><span class="vo-lbl">세차 중 화면</span><div class="vo-seg" id="awake-seg"><button type="button" data-v="1">켜짐 유지</button><button type="button" data-v="0">끄기</button></div></div>
@@ -1257,7 +1382,29 @@ svg{display:block;}
 </div>
 
 <!-- 도움말 모달 -->
- <div class="modal-bg" id="tu-modal" onclick="if(event.target===this)closeModal('tu-modal')">
+ <div class="modal-bg" id="garage-modal" onclick="if(event.target===this)closeModal('garage-modal')">
+  <div class="modal-box">
+    <div class="modal-title">🏁 내 차고</div>
+    <div class="gar-head" id="gar-head"></div>
+    <div class="gar-grid" id="gar-grid"></div>
+    <div class="gar-rule"><b>세차 1회로 인정되는 기준</b><br>· 코스 단계의 <b>절반 이상</b>을 완료하고<br>· 일시정지를 뺀 실제 세차 시간이 <b>20분 이상</b>일 때<br>· 하루에 <b>1회</b>까지 인정돼요<br>횟수가 쌓이면 더 좋은 차가 차고에 들어와요. 잠긴 차는 회색 실루엣으로 보여요.</div>
+    <button class="btn-primary" onclick="closeModal('garage-modal')">닫기</button>
+  </div>
+</div>
+<div id="lvup-ov" onclick="if(event.target===this)lvupClose()">
+  <div class="lvup-box">
+    <div class="lvup-k" id="lvup-k">LEVEL UP</div>
+    <div class="lvup-t" id="lvup-t">새 차가 생겼어요!</div>
+    <div class="lvup-stage"><img id="lvup-img" alt=""></div>
+    <div class="lvup-s" id="lvup-s"></div>
+    <div class="lvup-next" id="lvup-next"></div>
+    <div style="display:flex;gap:8px;width:100%;margin-top:4px;">
+      <button class="btn-sec" style="flex:1;height:40px;" onclick="lvupClose();openGarage();">차고 보기</button>
+      <button class="btn-primary" style="flex:1;height:40px;" onclick="lvupClose()">확인</button>
+    </div>
+  </div>
+</div>
+<div class="modal-bg" id="tu-modal" onclick="if(event.target===this)closeModal('tu-modal')">
   <div class="modal-box">
     <div class="modal-title">⏱ 기록으로 시간 업데이트</div>
     <div style="font-size:12px;color:var(--tx2);margin:-4px 0 10px;line-height:1.5;" id="tu-sub"></div>
@@ -1283,9 +1430,14 @@ svg{display:block;}
       <li><b>코스 선택</b> — 코스를 고르면 아래에 단계 구성이 보여요. 각 단계의 시간(<b>N분 ✎</b>)을 누르면 −5/−1/+1/+5로 그 코스에서만 쓸 시간을 바꾸고 <b>기본값</b>으로 되돌릴 수 있어요.</li>
       <li>아래 요약줄에서 단계 수·예약·예상 시간·여유를 확인하고 <b>세차 시작</b>을 누르면 타이머로 넘어가요.</li>
     </ul></div></details>
+    <details class="help-sec"><summary>🏁 내 차고</summary><div class="help-body"><ul>
+      <li>세차를 마칠 때마다 횟수가 쌓이고, 횟수에 따라 차고의 차가 경차부터 하이퍼카, 마지막에는 나만의 디테일링 샵까지 12단계로 바뀌어요. 세차설정 맨 위 카드를 누르면 전체 차고를 볼 수 있어요.</li>
+      <li><b>1회로 인정되는 기준</b> — 코스 단계의 절반 이상을 완료하고, 일시정지를 뺀 실제 세차 시간이 20분 이상일 때 하루 1회까지 인정돼요. 세차 완료 화면에서 인정 여부를 알려줘요.</li>
+      <li>잠긴 차는 회색 실루엣으로 보이고, 바로 다음 차는 이름이 공개돼요. 기록을 지워도 쌓인 횟수는 줄지 않아요.</li>
+    </ul></div></details>
     <details class="help-sec"><summary>⏱ 세차타이머</summary><div class="help-body"><ul>
       <li><b>상단 현황</b> — 윗줄은 지금까지(예약 시간·지난 시간·진행), 아랫줄은 앞으로(전체 예상·남은 시간·끝나는 시각)예요. 지난 시간은 세차장 대여 시간 기준이라 일시정지한 시간도 포함하고, 아래에 실제 세차한 시간을 함께 보여 줘요. 걸리는 시간은 '2시간 25분'처럼, 시계 시각은 파란 칸에 '오전 12:27'처럼 보여 줘요. 예약 시간을 넣었다면 끝나는 시각 아래에 '대여 끝 25분 전'처럼 대여 시간 안에 끝나는지를 알려 줘요.</li>
-      <li><b>진행</b> — 현재 단계의 경과 시간과 포인트, 다음 단계를 보여줘요. <b>완료</b>로 다음 단계, <b>스킵</b>으로 건너뛰기, <b>↶</b>로 이전 단계, <b>일시정지</b>로 잠시 멈출 수 있어요.</li>
+      <li><b>진행</b> — 현재 단계의 경과 시간과 포인트, 다음 단계를 보여줘요. <b>완료</b>로 다음 단계, <b>스킵</b>으로 건너뛰기, <b>↶</b>로 이전 단계, <b>일시정지</b>로 잠시 멈출 수 있어요. 끝낸 단계는 한 줄로 접혀 있고, 누르면 희석비·포인트·실소요를 다시 볼 수 있어요.</li>
       <li><b>희석 · 코스 · 기록</b> — 세차 중에도 희석량, 진행 코스의 전체 단계, 끝낸 세차의 단계별 소요 시간을 볼 수 있어요.</li>
       <li><b>🏠 홈</b>은 일시정지 후 세차설정으로, <b>⏹ 종료</b>는 세차를 끝내요. 앱을 닫았다가 다시 열어도 진행 중인 세차를 이어서 할 수 있어요.</li>
       <li><b>🔊 음성 안내</b> — 단계 시작, 예상 시간 1분 전·도달·초과(5분마다), 정기 진행 상황, 세차장 예약 종료 30·15·5분 전을 음성으로 알려줘요. 상단 🔊 버튼으로 켜고 끄고, 설정 › 설정에서 간격·속도·알림음을 바꿀 수 있어요. 음악을 듣는 중이면 안내하는 동안 음악 소리가 잠시 줄어요.</li>
@@ -1296,7 +1448,7 @@ svg{display:block;}
       <li><b>⚖️ 코스 비교</b>를 켜면 두 코스(A·B)의 소요 시간·단계 수·약제를 나란히 보고, 어떤 단계가 다른지 색으로 확인할 수 있어요. 비교 중에 메뉴판의 코스를 누르면 A로 들어가고, 기존 A는 B로 옮겨져요.</li>
     </ul></div></details>
     <details class="help-sec"><summary>⚙️ 설정</summary><div class="help-body"><ul>
-      <li><b>설정 탭</b> — 🎨 화면 테마(시스템·밝게·어둡게), 💡 화면 켜짐 유지, 🔊 음성 안내, ⌚ 워치·알림, 📖 도움말, ✉️ 문의·의견 보내기, 백업·초기화가 모여 있어요.</li>
+      <li><b>설정 탭</b> — 🎨 화면 테마(시스템·밝게·어둡게), 🔠 글자 크기(보통·크게·아주 크게), 💡 화면 켜짐 유지, 🔊 음성 안내, ⌚ 워치·알림, 📖 도움말, ✉️ 문의·의견 보내기, 백업·초기화가 모여 있어요.</li>
       <li><b>단계 · 약제 · 코스 탭</b> — 나만의 단계와 약제, 코스를 추가·수정할 수 있어요. 왼쪽 손잡이(⠿)를 끌어서 순서를 바꿔요.</li>
       <li><b>코스 편집</b> — 코스에 넣은 단계를 끌어서 순서를 바꾸고, −/+ 로 그 코스에서만 쓸 단계 시간을 정할 수 있어요(↺로 기본값). 아이콘은 <b>⋯ 더보기</b>에서 더 고를 수 있어요.</li>
       <li><b>약제 등록</b> — 제품명을 입력하면 등록된 주요 제품의 희석비가 자동으로 채워져요. 목록에 없으면 <b>웹에서 희석비 찾기</b>나 <b>등록 요청</b>을 이용하세요.</li>
@@ -1314,6 +1466,8 @@ svg{display:block;}
       <li><b>세차 중에 화면이 꺼져요 / 꺼지게 하고 싶어요.</b> — 기본으로 세차가 진행되는 동안 화면이 켜진 채로 유지돼요. 설정 › 설정 › 💡 화면 켜짐 유지에서 끌 수 있지만, 그러면 다음 단계로 넘어갈 때마다 잠금을 풀어야 하고 화면이 꺼진 동안 음성 안내·워치 알림이 늦거나 멈출 수 있어요. 화면을 다시 켜면 경과 시간은 정확히 이어져요.</li>
       <li><b>밝게를 골랐는데도 화면이 어두워요.</b> — 브라우저의 강제 다크 모드가 켜져 있으면 앱 설정보다 우선해요. 삼성 인터넷은 설정에서 '웹 콘텐츠에 강제 적용'(다크 모드 관련)을 꺼 주세요. 낮 야외에서는 '밝게'를 권장해요.</li>
       <li><b>화면을 나눠서 써도 되나요?</b> — 네. 분할 화면이나 폴드 화면처럼 폭이 바뀌어도 버튼이 자동으로 줄을 바꿔 배치돼요. 잘리는 곳이 있으면 문의로 알려주세요.</li>
+      <li><b>글씨가 작아요.</b> — 설정 › 설정 › 🔠 글자 크기에서 '크게'나 '아주 크게'를 고르면 화면 전체가 함께 커져요.</li>
+      <li><b>차고 횟수가 안 올라요.</b> — 단계를 절반 이상 완료하고 실제 세차 시간이 20분 이상이어야 하며, 하루에 1회까지만 인정돼요. 세차 완료 화면에 인정되지 않은 이유가 표시돼요.</li>
       <li><b>희석비가 제품 라벨과 달라요.</b> — 제품 라벨의 권장 비율이 우선이에요. 직접 입력하거나 문의로 알려주세요.</li>
     </ul></div></details>
     <div class="modal-actions"><button class="btn-sec" style="flex:1;" onclick="closeModal('help-modal')">닫기</button><button class="btn-primary" style="flex:1;" onclick="closeModal('help-modal');sendFeedback()">문의하기</button></div>
@@ -1636,6 +1790,7 @@ function renderSetup(){
   });
   applyBookRec();
   renderBook();
+  try{renderGarageCard();}catch(e){}
   renderDilGrid('dil-setup-grid',true);
   updatePreview();
 }
@@ -2470,8 +2625,34 @@ function undoStep(){
   updateTimerTabBadge();
   voiceStep('이전 단계로 돌아갑니다. ');
 }
-function scrollToCur(){setTimeout(function(){var el=document.getElementById('sc-'+cur);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},80);}
+function scrollToCur(){setTimeout(function(){var el=document.getElementById('sc-'+cur),sc=document.getElementById('scroll');if(!el||!sc)return;
+  /* 현재 단계를 맨 위로, 바로 앞 단계 한 줄만 살짝 보이게 */
+  var zf=parseFloat(document.documentElement.style.zoom)||1;/* 확대 중이면 화면 좌표를 스크롤 좌표로 환산 */
+  var prev=document.getElementById('sc-'+(cur-1)),peek=prev?Math.min(prev.offsetHeight+8,52):0;
+  var top=sc.scrollTop+(el.getBoundingClientRect().top-sc.getBoundingClientRect().top)/zf-peek-4;
+  try{sc.scrollTo({top:Math.max(0,top),behavior:'smooth'});}catch(e){sc.scrollTop=Math.max(0,top);}},80);}
 
+
+/* 진행 바 위의 내 차: 왼쪽→오른쪽으로 달리며 점점 깨끗해짐 */
+function pbCarLv(){var l=0;try{l=gLevel(gLoad().n);}catch(e){}if(l<1)l=1;if(l>11)l=11;return l;}
+function pbCarUpdate(){
+  var car=document.getElementById('pb-car');if(!car||!activeSteps||!activeSteps.length)return;
+  var img=document.getElementById('pb-car-img'),src=gImg(pbCarLv());
+  if(img.getAttribute('src')!==src){img.setAttribute('src',src);car.querySelectorAll('.m').forEach(function(m){m.style.webkitMaskImage=m.style.maskImage='url('+src+')';});}
+  var tot=activeSteps.length,done=Object.keys(results).length,sk=0;
+  Object.keys(results).forEach(function(k){if(results[k]&&results[k].skipped)sk++;});
+  var clean=(done-sk*0.5)/tot,dirt=Math.max(0,1-clean),foam=0,wet=0,shine=0;
+  var curS=cur<tot?activeSteps[cur]:null,nm=curS?curS.name:'';
+  if(done>=tot){dirt=sk?Math.min(dirt,.25):0;shine=1;}
+  else if(/헹굼|린스/.test(nm)){wet=.85;}
+  else if(/폼|스노우|프리워시|거품|버블|프리 워시/.test(nm)){foam=.85;}
+  else if(/코팅|왁스|광택|실런트|퀵|디테일러|마무리|유리/.test(nm)){shine=.55;}
+  else if(/드라잉|건조|타월|블로/.test(nm)){wet=.3;}
+  else if(/본세차|고압|미트|투버킷|샴푸|휠|타이어/.test(nm)){wet=.85;}
+  car.style.setProperty('--p',(done/tot).toFixed(3));
+  car.style.setProperty('--dirt',dirt.toFixed(2));car.style.setProperty('--foam',foam);car.style.setProperty('--wet',wet);car.style.setProperty('--shine',shine);
+  car.classList.toggle('fin',done>=tot);
+}
 function updateProg(){
   var done=Object.keys(results).length,tot=activeSteps.length;
   var pct=Math.round(done/tot*100);
@@ -2479,9 +2660,12 @@ function updateProg(){
   document.getElementById('pblbl').textContent=done+' / '+tot+' 단계 완료';
   document.getElementById('pbpct').textContent=pct+'%';
   document.getElementById('bsdone').textContent=done+'/'+tot;
+  try{pbCarUpdate();}catch(e){}
 }
 
+var scOpen={};
 function renderSteps(){
+  if(!Object.keys(results).length)scOpen={};
   var container=document.getElementById('scroll');container.innerHTML='';
   activeSteps.forEach(function(s,i){
     var res=results[i];
@@ -2515,8 +2699,10 @@ function renderSteps(){
     if(state==='active')tmr.id='active-tmr';
     cr.appendChild(tmr);
     cr.appendChild(makeEl('div','done-b',doneT));
+    if(res&&!res.skipped){var dm=res.min-s.est;var mini=makeEl('div','mini-res','');mini.innerHTML=res.min+'분'+(dm===0?' <span class="fast">✓</span>':dm<0?' <span class="fast">▲'+Math.abs(dm)+'</span>':' <span class="slow">▼'+dm+'</span>');cr.appendChild(mini);}
     cr.appendChild(makeEl('div','chk',svgChk(10)));
     cr.appendChild(makeEl('div','skip-lbl','⏭ 건너뜀'));
+    cr.appendChild(makeEl('div','sc-chev','▼'));
     ct.appendChild(cr);
     card.appendChild(ct);
 
@@ -2563,6 +2749,10 @@ function renderSteps(){
     bDone.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> 완료';
     acrow.appendChild(bUndo);acrow.appendChild(bSkip);acrow.appendChild(bPause);acrow.appendChild(bDone);
     card.appendChild(acrow);
+    if(state==='done'||state==='skipped'){
+      if(scOpen[i])card.classList.add('open');
+      card.addEventListener('click',function(){scOpen[i]=!scOpen[i];card.classList.toggle('open',!!scOpen[i]);});
+    }
     container.appendChild(card);
   });
 }
@@ -2637,6 +2827,97 @@ function renderLogPanel(){
     panel.appendChild(entry);
   });
 }
+
+
+/* ══ 내 차고: 세차 횟수에 따라 차가 바뀜 ══ */
+var K_GARAGE='dt_garage';
+var GARAGE=[
+ {n:1,nm:'경차',t:'세차 입문'},{n:3,nm:'해치백',t:'세차 견습'},{n:6,nm:'세단',t:'초보 디테일러'},
+ {n:10,nm:'픽업트럭',t:'주말 디테일러'},{n:15,nm:'SUV',t:'꾸준한 디테일러'},{n:21,nm:'프리미엄 세단',t:'숙련 디테일러'},
+ {n:28,nm:'대형 SUV',t:'베테랑'},{n:36,nm:'오픈카',t:'광택 장인'},{n:45,nm:'쿠페',t:'디테일 고수'},
+ {n:55,nm:'스포츠카',t:'디테일 마스터'},{n:70,nm:'하이퍼카',t:'세차 레전드'},{n:100,nm:'디테일링 샵',t:'세차의 신'}];
+function gImg(lv){return 'cars/lv'+(lv<10?'0':'')+lv+'.webp';}
+function gLevel(n){var l=0;GARAGE.forEach(function(g,i){if(n>=g.n)l=i+1;});return l;}
+function gDay(ms){var d=new Date(ms);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function gQual(rec){
+  if(!rec||!rec.steps||!rec.steps.length)return {ok:false,why:'steps'};
+  var done=rec.steps.filter(function(s){return !s.skipped&&s.actual!==null&&s.actual!==undefined;}).length;
+  var wash=(rec.totalMin||0)-(rec.pauseMin||0);
+  if(done*2<rec.steps.length)return {ok:false,why:'half',done:done,tot:rec.steps.length};
+  if(wash<20)return {ok:false,why:'time',wash:wash};
+  return {ok:true};
+}
+function gLoad(){
+  var g=ls(K_GARAGE,null);
+  if(g&&typeof g.n==='number')return g;
+  g={n:0,lv:0,day:'',v:1};
+  ls(K_HISTORY,[]).slice().reverse().forEach(function(r){
+    if(!gQual(r).ok)return;var d=gDay(r.id);if(d===g.day)return;g.n++;g.day=d;});
+  g.lv=gLevel(g.n);ss(K_GARAGE,g);return g;
+}
+function gAward(rec){
+  var g=gLoad(),q=gQual(rec),before=gLevel(g.n),res={ok:false,why:q.why,q:q,n:g.n,from:before,to:before};
+  if(q.ok){
+    var d=gDay(rec.id);
+    if(d===g.day){res.why='day';}
+    else{g.n++;g.day=d;res.ok=true;res.n=g.n;res.to=gLevel(g.n);g.lv=Math.max(g.lv||0,res.to);ss(K_GARAGE,g);}
+  }
+  return res;
+}
+function gNextInfo(n){var lv=gLevel(n),nx=GARAGE[lv];if(!nx)return null;var pv=lv?GARAGE[lv-1].n:0;return {lv:lv+1,g:nx,left:nx.n-n,pct:Math.round((n-pv)/(nx.n-pv)*100)};}
+function gCarHTML(lv,lock,cls){return '<div class="gar-car'+(lock?' lock':'')+(cls?' '+cls:'')+'"><img src="'+gImg(lv)+'" alt="" loading="lazy"></div>';}
+function renderGarageCard(){
+  var el=document.getElementById('gar-card');if(!el)return;
+  var g=gLoad(),lv=gLevel(g.n),nx=gNextInfo(g.n);
+  var h='';
+  if(!lv){
+    h=gCarHTML(1,true)+'<div class="gar-body"><div class="gar-t">🏁 내 차고가 비어 있어요</div><div class="gar-s">세차를 1번 마치면 <b>첫 차</b>가 생겨요</div><div class="gar-bar"><i style="width:0%"></i></div></div>';
+  }else{
+    var cur=GARAGE[lv-1];
+    h=gCarHTML(lv,false)+'<div class="gar-body"><div class="gar-t"><span class="gar-lv">Lv.'+lv+'</span>'+cur.nm+' · '+cur.t+'</div>'
+     +'<div class="gar-s">'+(nx?'누적 '+g.n+'회 · 다음 차까지 <b>'+nx.left+'회</b>':'누적 '+g.n+'회 · <b>모든 차를 모았어요!</b>')+'</div>'
+     +'<div class="gar-bar"><i style="width:'+(nx?nx.pct:100)+'%"></i></div></div>';
+    if(nx)h+='<div class="gar-next"><div class="gar-car lock"><img src="'+gImg(nx.lv)+'" alt=""><span class="q">?</span></div>다음 차</div>';
+  }
+  el.innerHTML=h;
+}
+function openGarage(){
+  var g=gLoad(),lv=gLevel(g.n),nx=gNextInfo(g.n);
+  document.getElementById('gar-head').innerHTML='<div class="big">'+g.n+'<span style="font-size:13px;font-weight:700;">회</span></div><div style="flex:1;min-width:0;"><div style="font-size:13.5px;font-weight:700;">'+(lv?'Lv.'+lv+' '+GARAGE[lv-1].t:'아직 차가 없어요')+'</div><div style="font-size:12px;color:var(--tx2);margin:3px 0 6px;">'+(nx?'다음 차까지 '+nx.left+'회 남았어요':'모든 차를 모았어요!')+'</div><div class="gar-bar"><i style="width:'+(nx?nx.pct:100)+'%"></i></div></div>';
+  document.getElementById('gar-grid').innerHTML=GARAGE.map(function(x,i){
+    var l=i+1,own=l<=lv,cur=l===lv,next=l===lv+1;
+    var tag=cur?'<span class="tag">지금</span>':next?'<span class="tag">다음</span>':'';
+    return '<div class="gar-cell'+(own?'':' lock')+(cur?' cur':'')+(next?' next':'')+'"><span class="bd">Lv.'+l+'</span>'+tag
+      +'<div class="im"><img src="'+gImg(l)+'" alt="" loading="lazy"></div><div class="nm">'+(own||next?x.nm:'???')+'</div><div class="rq">'+(own?'획득 ✓':x.n+'회')+'</div></div>';
+  }).join('');
+  openModal('garage-modal');
+}
+function renderDoneGarage(res){
+  var el=document.getElementById('done-garage');if(!el)return;
+  var nx=gNextInfo(res.n),lv=gLevel(res.n),h;
+  if(res.ok){
+    h='<div class="dg-box ok">'+gCarHTML(Math.max(lv,1),!lv)+'<div class="gar-body"><div class="gar-t">🚗 세차 1회 인정! <span style="color:var(--acc);">누적 '+res.n+'회</span></div>'
+     +'<div class="gar-s">'+(nx?'다음 차('+nx.g.nm+')까지 <b>'+nx.left+'회</b>':'<b>모든 차를 모았어요!</b>')+'</div><div class="gar-bar"><i id="dg-bar" style="width:0%"></i></div></div></div>';
+  }else{
+    var why=res.why==='day'?'오늘은 이미 1회 인정됐어요 (하루 1회)':res.why==='time'?'실제 세차 시간이 20분 이상일 때 인정돼요':'단계를 절반 이상 완료하면 인정돼요';
+    h='<div class="dg-box">'+gCarHTML(Math.max(lv,1),!lv)+'<div class="gar-body"><div class="gar-t" style="color:var(--tx2);">이번 세차는 횟수에 안 들어가요</div><div class="gar-s">'+why+'</div></div></div>';
+  }
+  el.innerHTML=h;el.style.display='block';
+  if(res.ok)setTimeout(function(){var b=document.getElementById('dg-bar');if(b)b.style.width=(nx?nx.pct:100)+'%';},120);
+}
+var lvupPending=null;
+function lvupShow(lv){
+  var x=GARAGE[lv-1],nx=GARAGE[lv];
+  document.getElementById('lvup-k').textContent='LEVEL UP · Lv.'+lv;
+  document.getElementById('lvup-t').textContent=lv===1?'첫 차가 생겼어요!':lv===GARAGE.length?'나만의 디테일링 샵을 열었어요!':'새 차가 차고에 들어왔어요!';
+  var img=document.getElementById('lvup-img');img.style.animation='none';img.offsetWidth;img.style.animation='';img.src=gImg(lv);
+  document.getElementById('lvup-s').innerHTML='<b>'+x.nm+'</b> · '+x.t+'<br>누적 세차 '+x.n+'회 달성';
+  document.getElementById('lvup-next').innerHTML=nx?'<div class="gar-car lock" style="width:56px;height:28px;"><img src="'+gImg(lv+1)+'" alt=""></div>다음 차는 '+nx.n+'회에 공개돼요':'🏆 모든 차를 모았어요!';
+  document.getElementById('lvup-next').className='lvup-next';
+  document.getElementById('lvup-ov').classList.add('show');
+  annSay&&annSay(lv===GARAGE.length?'축하합니다. 나만의 디테일링 샵을 열었습니다.':'축하합니다. 새 차, '+x.nm+'이 차고에 들어왔습니다.',true);
+}
+function lvupClose(){document.getElementById('lvup-ov').classList.remove('show');renderGarageCard();}
 
 /* ══ DONE ══ */
 function ceil5(min){return Math.ceil(min/5)*5;}
@@ -2765,6 +3046,7 @@ function showDone(early){
   var diff=washMin<=tot?'⚡ '+kDur(tot-washMin)+' 단축':'+'+kDur(washMin-tot);
   var handled=Object.keys(results).length;
   lastRecId=sessStart.getTime();saveHistory(!!early);
+  var gRes=null;try{gRes=gAward(ls(K_HISTORY,[])[0]);}catch(e){}
   clearSession();
   clearInterval(globalIv);clearInterval(stepIv);
   relWakeLock();sessStart=null;suspended=false;
@@ -2776,6 +3058,7 @@ function showDone(early){
            :'<div class="dstat"><div class="ds-l">예상 대비</div><div class="ds-v">'+diff+'</div></div>')
     +'<div class="dstat"><div class="ds-l">예정 내 완료</div><div class="ds-v">'+fast+'/'+comp+'</div></div>';
   document.getElementById('donestats').innerHTML=h;
+  if(gRes){renderDoneGarage(gRes);if(gRes.to>gRes.from)setTimeout(function(){lvupShow(gRes.to);},900);}else{var dg=document.getElementById('done-garage');if(dg)dg.style.display='none';}
 
   /* 시간 업데이트 제안 */
   var updateBox=document.getElementById('done-update-box');
@@ -3372,7 +3655,7 @@ function resetToDefault(){
 
 /* ── 내보내기 / 가져오기 ── */
 function exportData(){
-  var data={version:1,steps:steps,products:products,courses:courses,appSettings:appSettings};
+  var data={version:1,steps:steps,products:products,courses:courses,appSettings:appSettings,garage:gLoad()};
   var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   var url=URL.createObjectURL(blob);
   var a=document.createElement('a');
@@ -3394,6 +3677,7 @@ function importData(e){
       courses=cleanDeep(data.courses);
       if(data.appSettings&&typeof data.appSettings==='object'){var as=cleanDeep(data.appSettings);appSettings={appName:typeof as.appName==='string'?as.appName:appSettings.appName,location:typeof as.location==='string'?as.location:(appSettings.location||'')};}
       dilSettings={};saveDilSettings();
+      if(data.garage&&typeof data.garage.n==='number'&&data.garage.n>=0&&data.garage.n<100000){var gi=gLoad();if(data.garage.n>gi.n)ss(K_GARAGE,{n:Math.floor(data.garage.n),lv:gLevel(data.garage.n),day:String(data.garage.day||''),v:1});}
       saveSteps();saveProducts();saveCourses();ss(K_APP,appSettings);
       selCourse=courses.length?courses[0].id:null;
       refreshCustomizePanes();renderSetup();
@@ -3735,6 +4019,23 @@ function themeApply(){
     if(mq.addEventListener)mq.addEventListener('change',f);else if(mq.addListener)mq.addListener(f);}
   themeApply();
 })();
+/* ══ 글자 크기 설정 ══ */
+function fsGet(){try{var f=localStorage.getItem('dt_fs');return f==='l'||f==='xl'?f:'m';}catch(e){return 'm';}}
+function fsApply(){
+  var f=fsGet(),r=document.documentElement,W=window.innerWidth||400,z=1;
+  /* 화면이 좁으면 확대 비율을 줄여서 실제 폭이 300px 아래로 내려가지 않게 */
+  if(f!=='m')z=Math.max(1,Math.min(f==='l'?1.15:1.3,W/300));
+  if(f==='m'){r.removeAttribute('data-fs');r.style.zoom='';r.style.removeProperty('--zf');}else{r.setAttribute('data-fs',f);r.style.zoom=z;r.style.setProperty('--zf',z);}
+  var ew=W/z;[600,560,480,400,360,340].forEach(function(t){r.classList.toggle('ew'+t,f!=='m'&&ew<=t);});
+  document.querySelectorAll('#fs-seg button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===f);});
+}
+(function(){
+  var seg=document.getElementById('fs-seg');
+  if(seg)seg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var v=b.getAttribute('data-v');
+    if(['m','l','xl'].indexOf(v)<0)return;try{if(v==='m')localStorage.removeItem('dt_fs');else localStorage.setItem('dt_fs',v);}catch(x){}fsApply();});
+  fsApply();
+  var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(fsApply,120);});
+})();
 /* ══ 화면 켜짐 유지 설정 ══ */
 function awakeRender(){
   var on=awakeGet();
@@ -3977,7 +4278,7 @@ function sendFeedback(){
 }
 /* 버전 표시·업데이트 확인
    ▼ 웹 파일을 고쳐 올릴 때: 아래 APP_BUILD와 version.json의 build를 같은 값으로 올려 주세요. */
-var APP_VER='1.0.23', APP_BUILD='20261119.23';
+var APP_VER='1.0.24', APP_BUILD='20261128.24';
 (function(){
   var last=0, remote=null, busy=false;
   function all(c){return Array.prototype.slice.call(document.querySelectorAll('.'+c));}
