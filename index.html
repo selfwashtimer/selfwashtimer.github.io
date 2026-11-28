@@ -984,6 +984,16 @@ svg{display:block;}
 @container (max-width:420px){.gshow-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));}.gshow-grid i{min-height:34px;}.gshow-main .gshow-name{font-size:13px;}}
 @container (max-width:250px){.gshow-body{grid-template-columns:1fr;}.gshow-main{order:-1;}.gshow-main .gshow-stage{min-height:100px;}}
 .gar-sub{font-weight:400;color:var(--tx2);font-size:12.5px;}
+/* ══ 잘림 방지: 칸 폭에 맞춰 글자 크기 자동 축소, 그래도 길면 두 줄 ══ */
+@container (min-width:62px){.gshow-grid i .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-overflow:clip;text-align:center;line-height:1.15;font-size:min(11px,10.5cqw);}}
+@container (min-width:96px){.gshow-grid i .nm{font-size:min(12px,10.5cqw);}.gshow-grid i .tt{display:block;font-size:min(9.5px,9.5cqw);text-overflow:clip;white-space:nowrap;}}
+#gar-grid .gar-cell{container-type:inline-size;}
+#gar-grid .gar-cell .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-overflow:clip;text-align:center;line-height:1.15;font-size:min(12px,10.5cqw);}
+#gar-grid .gar-cell .rq{font-size:min(10px,9cqw);white-space:nowrap;}
+#gar-card .gar-t,#gar-card .gar-s,#done-garage .gar-t,#done-garage .gar-s{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-overflow:clip;}
+.gshow-main .gshow-name{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-overflow:clip;}
+/* 하단 메뉴 글자: 좁은 폰에서는 작게, 그래도 길면 두 줄 */
+@media (max-width:420px){.rt-lbl{font-size:min(10px,2.6vw);white-space:normal;word-break:keep-all;line-height:1.1;text-overflow:clip;overflow:visible;text-align:center;letter-spacing:-.04em;}}
 /* ══ 개발자 데모 모드 ══ */
 .gar-head{flex-wrap:wrap;}
 .dev-bar{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:700;color:var(--ora);background:var(--ora2,rgba(255,150,0,.12));border:1px dashed var(--ora);border-radius:8px;padding:5px 8px;}
