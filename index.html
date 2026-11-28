@@ -909,6 +909,25 @@ svg{display:block;}
 .gshow-strip i.own{border-bottom-color:var(--acc);}
 .gshow-strip i.cur{border-bottom-width:3px;}
 .gshow-strip i.cur img{max-height:19px;}
+/* ══ 내 차고 창: 어느 화면에서나 스크롤 없이 닫기 버튼까지 한 번에 ══ */
+#garage-modal{align-items:center;padding:10px;}
+#garage-modal .modal-box{width:100%;max-width:640px;border-radius:20px;padding:14px 14px 12px;gap:8px;overflow:hidden;
+  height:auto;max-height:calc((100dvh - 20px) / var(--zf,1));container-type:inline-size;--gc:3;--gr:4;}
+#garage-modal .modal-title{font-size:16px;flex-shrink:0;}
+#garage-modal .gar-head{flex-shrink:0;padding:8px 10px;}
+#garage-modal .gar-head .big{font-size:22px;}
+#gar-grid{flex:1 1 auto;min-height:0;grid-template-columns:repeat(var(--gc),minmax(0,1fr));grid-template-rows:repeat(var(--gr),minmax(0,calc((100cqw - 28px) / var(--gc) * .55 + 46px)));gap:6px;}
+#gar-grid .gar-cell{min-height:0;padding:17px 4px 4px;gap:1px;}
+#gar-grid .gar-cell .im{flex:1 1 auto;min-height:0;height:auto;}
+#gar-grid .gar-cell .nm{font-size:12px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+#gar-grid .gar-cell .rq{font-size:10px;}
+#garage-modal .gar-rule{flex-shrink:0;font-size:11px;padding:7px 10px;line-height:1.5;}
+#garage-modal .btn-primary{flex-shrink:0;}
+/* 가로로 넓은 화면(펼친 폴드·태블릿 가로·폰 가로): 4열×3행 → 6열×2행 */
+@media (min-aspect-ratio:4/5){#garage-modal .modal-box{--gc:4;--gr:3;max-width:720px;}}
+@media (min-aspect-ratio:5/4){#garage-modal .modal-box{--gc:6;--gr:2;max-width:960px;}}
+/* 아주 낮은 화면(폰 가로): 칸 안 글자 줄이기 */
+@media (max-height:480px){#garage-modal .modal-title{display:none;}#gar-grid .gar-cell .rq{display:none;}#garage-modal .gar-rule{display:none;}#garage-modal .gar-head{padding:5px 8px;}#garage-modal .btn-primary{height:34px;}}
 /* ══ 개발자 데모 모드 ══ */
 .gar-head{flex-wrap:wrap;}
 .dev-bar{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:700;color:var(--ora);background:var(--ora2,rgba(255,150,0,.12));border:1px dashed var(--ora);border-radius:8px;padding:5px 8px;}
@@ -1413,7 +1432,7 @@ svg{display:block;}
     <div class="modal-title">🏁 내 차고</div>
     <div class="gar-head" id="gar-head"></div>
     <div class="gar-grid" id="gar-grid"></div>
-    <div class="gar-rule"><b>세차 1회로 인정되는 기준</b><br>· 코스 단계의 <b>절반 이상</b>을 완료하고<br>· 일시정지를 뺀 실제 세차 시간이 <b>20분 이상</b>일 때<br>· 하루에 <b>1회</b>까지 인정돼요<br>횟수가 쌓이면 더 좋은 차가 차고에 들어와요. 잠긴 차는 회색 실루엣으로 보여요.</div>
+    <div class="gar-rule"><b>세차 1회 인정</b> · 단계 절반 이상 완료 · 일시정지 뺀 실제 세차 20분 이상 · 하루 1회</div>
     <button class="btn-primary" onclick="closeModal('garage-modal')">닫기</button>
   </div>
 </div>
@@ -4388,7 +4407,7 @@ function sendFeedback(){
 }
 /* 버전 표시·업데이트 확인
    ▼ 웹 파일을 고쳐 올릴 때: 아래 APP_BUILD와 version.json의 build를 같은 값으로 올려 주세요. */
-var APP_VER='1.0.27', APP_BUILD='20261128.27';
+var APP_VER='1.0.28', APP_BUILD='20261128.28';
 (function(){
   var last=0, remote=null, busy=false;
   function all(c){return Array.prototype.slice.call(document.querySelectorAll('.'+c));}
