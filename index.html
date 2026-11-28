@@ -3024,7 +3024,7 @@ function renderGarageShow(){
 /* ══ 개발자 데모 모드 (숨김): 내 차고에서 Lv.12 칸을 빠르게 30번 누르면 켜고/끔 ══
    켜면 실제 기록·차고 횟수를 따로 보관하고, 데모용 기록 100개 + 100회(Lv.12)로 바꿈.
    끄면 보관해 둔 실제 기록·횟수로 그대로 되돌림. */
-var DEV_KEY='dt_dev_backup',devTaps=[];
+var DEV_KEY='dt_dev_backup',devTaps=[],devPrevT=0;
 function devDemoOn(){try{return !!localStorage.getItem(DEV_KEY);}catch(e){return false;}}
 function devMakeHistory(nRec){
   var cs=courses.filter(function(c){return (c.stepIds||[]).length>=3;});if(!cs.length)return [];
@@ -3080,10 +3080,13 @@ document.addEventListener('click',function(e){
   var cell=e.target.closest&&e.target.closest('#gar-grid .gar-cell');if(!cell)return;
   var lv=parseInt(cell.getAttribute('data-lv'),10);
   if(lv===GARAGE.length){
+    /* Lv.12: 한 번 누르면(잠시 뒤 추가 탭이 없으면) 레벨업 미리보기, 빠르게 30번이면 데모 모드 켜기/끄기 */
+    clearTimeout(devPrevT);
+    if(devDemoOn()&&!cell.classList.contains('lock'))devPrevT=setTimeout(function(){devTaps=[];closeModal('garage-modal');lvupShow(lv);},850);
     var now=Date.now();devTaps=devTaps.filter(function(t){return now-t<9000;});
     if(devTaps.length&&now-devTaps[devTaps.length-1]>800)devTaps=[];
     devTaps.push(now);
-    if(devTaps.length>=30){devTaps=[];
+    if(devTaps.length>=30){devTaps=[];clearTimeout(devPrevT);
       if(devDemoOn()){if(confirm('개발자 데모 모드를 끌까요?\n원래 세차 기록과 차고 횟수로 되돌립니다.'))devDemoExit();}
       else if(confirm('개발자 데모 모드를 켤까요?\n\n· 지금 기록과 차고 횟수는 따로 보관돼요\n· 데모 기록 100개와 Lv.12(100회)로 바뀌어요\n· 같은 방법(Lv.12 칸 30번)이나 \'데모 종료\'로 원래대로 돌아가요'))devDemoStart();
     }
