@@ -909,6 +909,10 @@ svg{display:block;}
 .gshow-strip i.own{border-bottom-color:var(--acc);}
 .gshow-strip i.cur{border-bottom-width:3px;}
 .gshow-strip i.cur img{max-height:19px;}
+/* ══ 개발자 데모 모드 ══ */
+.gar-head{flex-wrap:wrap;}
+.dev-bar{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:700;color:var(--ora);background:var(--ora2,rgba(255,150,0,.12));border:1px dashed var(--ora);border-radius:8px;padding:5px 8px;}
+.dev-bar button{flex-shrink:0;font-size:11px;font-weight:700;border:1px solid var(--ora);background:var(--s1);color:var(--ora);border-radius:6px;padding:3px 8px;cursor:pointer;}
 /* ══ 내 차고 (세차 횟수 등급) ══ */
 .gar-card{display:flex;align-items:center;gap:12px;background:var(--s1);border:1px solid var(--b2);border-radius:var(--rl);padding:10px 12px 10px 10px;box-shadow:var(--shadow);cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .gar-card:active{transform:scale(.99);}
@@ -2797,7 +2801,7 @@ function saveHistory(early){
   var totalMin=Math.round(totalSec/60);
   var c=courses.find(function(x){return x.id===selCourse;});
   var record={id:sessStart.getTime(),date:sessStart.toLocaleDateString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit'}),startTime:toHHMM(sessStart),endTime:toHHMM(new Date()),courseId:selCourse||null,courseName:c?c.name:'커스텀',courseIcon:c?c.icon:'🚗',endedEarly:!!early,pauseMin:Math.round((sessPaused+totalPaused)/60000),doneCount:Object.keys(results).length,totalMin:totalMin,estMin:activeSteps.reduce(function(a,s){return a+s.est;},0),bookMin:bookMin,steps:activeSteps.map(function(s,i){var r=results[i];return{id:s.id,name:s.name,est:s.est,skipped:r&&r.skipped,actual:r&&!r.skipped?r.min:null};})};
-  var history=ls(K_HISTORY,[]);history.unshift(record);if(history.length>50)history=history.slice(0,50);
+  var history=ls(K_HISTORY,[]);history.unshift(record);if(history.length>100)history=history.slice(0,100);
   ss(K_HISTORY,history);
 }
 function renderSetupLogPanel(){
@@ -2916,13 +2920,84 @@ function renderGarageShow(){
    +'<div class="gshow-strip">'+GARAGE.map(function(x,i){var l=i+1;return '<i class="'+(l<=lv?'own':'lock')+(l===lv?' cur':'')+'"><img src="'+gImg(l)+'" alt="" loading="lazy"></i>';}).join('')+'</div>';
   el.innerHTML=h;
 }
+
+/* ══ 개발자 데모 모드 (숨김): 내 차고에서 Lv.12 칸을 빠르게 30번 누르면 켜고/끔 ══
+   켜면 실제 기록·차고 횟수를 따로 보관하고, 데모용 기록 100개 + 100회(Lv.12)로 바꿈.
+   끄면 보관해 둔 실제 기록·횟수로 그대로 되돌림. */
+var DEV_KEY='dt_dev_backup',devTaps=[];
+function devDemoOn(){try{return !!localStorage.getItem(DEV_KEY);}catch(e){return false;}}
+function devMakeHistory(nRec){
+  var cs=courses.filter(function(c){return (c.stepIds||[]).length>=3;});if(!cs.length)return [];
+  var out=[],t=new Date();t.setHours(10,0,0,0);
+  var seed=7;function rnd(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646;}
+  for(var k=0;k<nRec;k++){
+    t=new Date(t.getTime()-(3+Math.floor(rnd()*6))*86400000);
+    var st=new Date(t);st.setHours(7+Math.floor(rnd()*13),Math.floor(rnd()*4)*15,0,0);
+    var c=cs[k%cs.length],ss=courseStepsOf(c);
+    var early=rnd()<0.05,cut=early?Math.ceil(ss.length*0.6):ss.length;
+    var stepsRec=ss.map(function(x,i){
+      if(i>=cut)return {id:x.id,name:x.name,est:x.est,skipped:undefined,actual:null};
+      var sk=!early&&rnd()<0.02;
+      return {id:x.id,name:x.name,est:x.est,skipped:sk||undefined,actual:sk?null:Math.max(1,x.est+Math.round((rnd()-0.5)*5))};
+    });
+    var wash=stepsRec.reduce(function(a,x){return a+(x.actual||0);},0),pause=rnd()<0.35?Math.round(rnd()*12):0;
+    var est=ss.reduce(function(a,x){return a+x.est;},0),tot=wash+pause+Math.round(rnd()*4);
+    var en=new Date(st.getTime()+tot*60000);
+    out.push({id:st.getTime(),date:st.toLocaleDateString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit'}),startTime:toHHMM(st),endTime:toHHMM(en),
+      courseId:c.id,courseName:c.name,courseIcon:c.icon||'🚗',endedEarly:early,pauseMin:pause,doneCount:cut,totalMin:tot,estMin:est,
+      bookMin:Math.ceil((est+15)/60)*60,steps:stepsRec,demo:1});
+  }
+  return out;
+}
+function devDemoStart(){
+  var real={h:ls(K_HISTORY,[]),g:ls(K_GARAGE,null),t:Date.now()};
+  try{localStorage.setItem(DEV_KEY,JSON.stringify(real));}catch(e){alert('저장 공간이 부족해서 데모 모드를 켤 수 없어요.');return;}
+  ss(K_HISTORY,devMakeHistory(100));
+  ss(K_GARAGE,{n:100,lv:12,day:'',v:1,demo:1});
+  devRefresh('🛠 개발자 데모 모드: 기록 100개 · Lv.12');
+}
+function devDemoExit(){
+  var b=null;try{b=JSON.parse(localStorage.getItem(DEV_KEY)||'null');}catch(e){}
+  if(b){
+    /* 데모 중에 실제로 한 세차는 원래 기록·횟수에 합쳐서 되돌림 */
+    var fresh=ls(K_HISTORY,[]).filter(function(r){return !r.demo&&r.id>=(b.t||0);});
+    var h=fresh.concat(b.h||[]).slice(0,100);ss(K_HISTORY,h);
+    var g=b.g&&typeof b.g.n==='number'?b.g:null;
+    if(g){fresh.slice().reverse().forEach(function(r){if(!gQual(r).ok)return;var d=gDay(r.id);if(d===g.day)return;g.n++;g.day=d;});g.lv=Math.max(g.lv||0,gLevel(g.n));ss(K_GARAGE,g);}
+    else{try{localStorage.removeItem(K_GARAGE);}catch(e){}}
+  }
+  try{localStorage.removeItem(DEV_KEY);}catch(e){}
+  devRefresh('데모 종료: 원래 기록과 차고로 돌아왔어요');
+}
+function devRefresh(msg){
+  try{renderGarageCard();}catch(e){}
+  try{renderSetupLogPanel();}catch(e){}
+  try{renderLogPanel();}catch(e){}
+  if(document.getElementById('garage-modal').classList.contains('show'))openGarage();
+  try{tuToast(msg);}catch(e){}
+}
+document.addEventListener('click',function(e){
+  var cell=e.target.closest&&e.target.closest('#gar-grid .gar-cell');if(!cell)return;
+  var lv=parseInt(cell.getAttribute('data-lv'),10);
+  if(lv===GARAGE.length){
+    var now=Date.now();devTaps=devTaps.filter(function(t){return now-t<9000;});
+    if(devTaps.length&&now-devTaps[devTaps.length-1]>800)devTaps=[];
+    devTaps.push(now);
+    if(devTaps.length>=30){devTaps=[];
+      if(devDemoOn()){if(confirm('개발자 데모 모드를 끌까요?\n원래 세차 기록과 차고 횟수로 되돌립니다.'))devDemoExit();}
+      else if(confirm('개발자 데모 모드를 켤까요?\n\n· 지금 기록과 차고 횟수는 따로 보관돼요\n· 데모 기록 100개와 Lv.12(100회)로 바뀌어요\n· 같은 방법(Lv.12 칸 30번)이나 \'데모 종료\'로 원래대로 돌아가요'))devDemoStart();
+    }
+    return;
+  }
+  if(devDemoOn()&&lv>=1&&lv<=GARAGE.length&&!cell.classList.contains('lock')){closeModal('garage-modal');lvupShow(lv);}
+});
 function openGarage(){
   var g=gLoad(),lv=gLevel(g.n),nx=gNextInfo(g.n);
-  document.getElementById('gar-head').innerHTML='<div class="big">'+g.n+'<span style="font-size:13px;font-weight:700;">회</span></div><div style="flex:1;min-width:0;"><div style="font-size:13.5px;font-weight:700;">'+(lv?'Lv.'+lv+' '+GARAGE[lv-1].t:'아직 차가 없어요')+'</div><div style="font-size:12px;color:var(--tx2);margin:3px 0 6px;">'+(nx?'다음 차까지 '+nx.left+'회 남았어요':'모든 차를 모았어요!')+'</div><div class="gar-bar"><i style="width:'+(nx?nx.pct:100)+'%"></i></div></div>';
+  document.getElementById('gar-head').innerHTML=(devDemoOn()?'<div class="dev-bar"><span>🛠 개발자 데모 모드 · 차를 누르면 레벨업 화면 미리보기</span><button type="button" onclick="devDemoExit()">데모 종료</button></div>':'')+'<div class="big">'+g.n+'<span style="font-size:13px;font-weight:700;">회</span></div><div style="flex:1;min-width:0;"><div style="font-size:13.5px;font-weight:700;">'+(lv?'Lv.'+lv+' '+GARAGE[lv-1].t:'아직 차가 없어요')+'</div><div style="font-size:12px;color:var(--tx2);margin:3px 0 6px;">'+(nx?'다음 차까지 '+nx.left+'회 남았어요':'모든 차를 모았어요!')+'</div><div class="gar-bar"><i style="width:'+(nx?nx.pct:100)+'%"></i></div></div>';
   document.getElementById('gar-grid').innerHTML=GARAGE.map(function(x,i){
     var l=i+1,own=l<=lv,cur=l===lv,next=l===lv+1;
     var tag=cur?'<span class="tag">지금</span>':next?'<span class="tag">다음</span>':'';
-    return '<div class="gar-cell'+(own?'':' lock')+(cur?' cur':'')+(next?' next':'')+'"><span class="bd">Lv.'+l+'</span>'+tag
+    return '<div class="gar-cell'+(own?'':' lock')+(cur?' cur':'')+(next?' next':'')+'" data-lv="'+l+'"><span class="bd">Lv.'+l+'</span>'+tag
       +'<div class="im"><img src="'+gImg(l)+'" alt="" loading="lazy"></div><div class="nm">'+(own||next?x.nm:'???')+'</div><div class="rq">'+(own?'획득 ✓':x.n+'회')+'</div></div>';
   }).join('');
   openModal('garage-modal');
@@ -4313,7 +4388,7 @@ function sendFeedback(){
 }
 /* 버전 표시·업데이트 확인
    ▼ 웹 파일을 고쳐 올릴 때: 아래 APP_BUILD와 version.json의 build를 같은 값으로 올려 주세요. */
-var APP_VER='1.0.26', APP_BUILD='20261128.26';
+var APP_VER='1.0.27', APP_BUILD='20261128.27';
 (function(){
   var last=0, remote=null, busy=false;
   function all(c){return Array.prototype.slice.call(document.querySelectorAll('.'+c));}
