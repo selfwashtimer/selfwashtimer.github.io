@@ -888,6 +888,27 @@ svg{display:block;}
 .pb-road::before{content:'';position:absolute;left:0;right:0;bottom:-1px;height:0;}
 .bar-t{height:4px;}
 :root[data-theme="dark"] .pb-car .dirt{filter:brightness(1.15);}
+/* ══ 세차타이머 대기 화면: 내 차고 전시 ══ */
+.gshow{background:var(--s1);border:1px solid var(--b2);border-radius:var(--rl);box-shadow:var(--shadow);padding:14px 14px 12px;display:flex;flex-direction:column;gap:10px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.gshow-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.gshow-hd .t{font-size:14px;font-weight:700;}
+.gshow-hd .more{font-size:11.5px;color:var(--acc);font-weight:700;white-space:nowrap;}
+.gshow-stage{position:relative;height:118px;display:flex;align-items:flex-end;justify-content:center;border-radius:12px;background:radial-gradient(ellipse 60% 40% at 50% 92%,var(--acc2),transparent 72%),linear-gradient(180deg,var(--s2),var(--s1));overflow:hidden;}
+.gshow-stage img{max-width:72%;max-height:100px;object-fit:contain;margin-bottom:8px;}
+.gshow-stage.lock img{filter:brightness(0);opacity:.14;}
+:root[data-theme="dark"] .gshow-stage.lock img{filter:brightness(0) invert(1);opacity:.12;}
+.gshow-stage .lv{position:absolute;top:8px;left:10px;font-family:var(--mono);font-size:11px;font-weight:700;color:var(--acc);background:var(--s1);border:1px solid var(--b2);border-radius:8px;padding:2px 7px;}
+.gshow-stage .cnt{position:absolute;top:8px;right:10px;font-size:11px;color:var(--tx2);background:var(--s1);border:1px solid var(--b2);border-radius:8px;padding:2px 7px;}
+.gshow-name{text-align:center;font-size:14px;font-weight:700;}
+.gshow-name span{display:block;font-size:12px;font-weight:400;color:var(--tx2);margin-top:2px;}
+.gshow-strip{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;align-items:end;}
+.gshow-strip i{height:20px;display:flex;align-items:flex-end;justify-content:center;border-bottom:2px solid var(--b2);padding-bottom:2px;}
+.gshow-strip i img{max-width:100%;max-height:16px;object-fit:contain;}
+.gshow-strip i.lock img{filter:brightness(0);opacity:.15;}
+:root[data-theme="dark"] .gshow-strip i.lock img{filter:brightness(0) invert(1);opacity:.13;}
+.gshow-strip i.own{border-bottom-color:var(--acc);}
+.gshow-strip i.cur{border-bottom-width:3px;}
+.gshow-strip i.cur img{max-height:19px;}
 /* ══ 내 차고 (세차 횟수 등급) ══ */
 .gar-card{display:flex;align-items:center;gap:12px;background:var(--s1);border:1px solid var(--b2);border-radius:var(--rl);padding:10px 12px 10px 10px;box-shadow:var(--shadow);cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .gar-card:active{transform:scale(.99);}
@@ -1111,6 +1132,7 @@ svg{display:block;}
 
   <!-- 대기 화면 (진행 중 세션 없음) -->
   <div id="timer-idle">
+    <div class="gshow" id="gshow" onclick="openGarage()"></div>
     <div class="idle-card">
       <div class="idle-icon">⏱</div>
       <div class="idle-title">진행 중인 세차가 없어요</div>
@@ -2344,6 +2366,7 @@ function homeAction(type){
 function showApp(show){
   document.getElementById('app').style.display=show?'flex':'none';
   document.getElementById('timer-idle').style.display=show?'none':'flex';
+  if(!show){try{renderGarageShow();}catch(e){}}
   if(show){
     document.getElementById('ah-row2').style.display='';
     document.getElementById('scroll').className='on';
@@ -2879,6 +2902,18 @@ function renderGarageCard(){
      +'<div class="gar-bar"><i style="width:'+(nx?nx.pct:100)+'%"></i></div></div>';
     if(nx)h+='<div class="gar-next"><div class="gar-car lock"><img src="'+gImg(nx.lv)+'" alt=""><span class="q">?</span></div>다음 차</div>';
   }
+  el.innerHTML=h;
+  try{renderGarageShow();}catch(e){}
+}
+
+function renderGarageShow(){
+  var el=document.getElementById('gshow');if(!el)return;
+  var g=gLoad(),lv=gLevel(g.n),nx=gNextInfo(g.n),cur=lv?GARAGE[lv-1]:null;
+  var h='<div class="gshow-hd"><div class="t">🏁 내 차고</div><div class="more">전체 보기 ›</div></div>'
+   +'<div class="gshow-stage'+(lv?'':' lock')+'"><span class="lv">'+(lv?'Lv.'+lv:'Lv.0')+'</span><span class="cnt">누적 '+g.n+'회</span><img src="'+gImg(Math.max(lv,1))+'" alt=""></div>'
+   +'<div class="gshow-name">'+(lv?cur.nm+' · '+cur.t:'아직 차가 없어요')+'<span>'+(nx?(lv?'다음 차':'첫 차')+'까지 <b style="color:var(--acc)">'+nx.left+'회</b> 남았어요':'모든 차를 모았어요!')+'</span></div>'
+   +'<div class="gar-bar"><i style="width:'+(nx?nx.pct:100)+'%"></i></div>'
+   +'<div class="gshow-strip">'+GARAGE.map(function(x,i){var l=i+1;return '<i class="'+(l<=lv?'own':'lock')+(l===lv?' cur':'')+'"><img src="'+gImg(l)+'" alt="" loading="lazy"></i>';}).join('')+'</div>';
   el.innerHTML=h;
 }
 function openGarage(){
@@ -4278,7 +4313,7 @@ function sendFeedback(){
 }
 /* 버전 표시·업데이트 확인
    ▼ 웹 파일을 고쳐 올릴 때: 아래 APP_BUILD와 version.json의 build를 같은 값으로 올려 주세요. */
-var APP_VER='1.0.24', APP_BUILD='20261128.24';
+var APP_VER='1.0.25', APP_BUILD='20261128.25';
 (function(){
   var last=0, remote=null, busy=false;
   function all(c){return Array.prototype.slice.call(document.querySelectorAll('.'+c));}
