@@ -1,6 +1,6 @@
 /* 디테일링 셀프세차 타이머 — 오프라인 캐시
    앱을 고칠 때마다 CACHE 버전 숫자를 올려야 사용자 기기에 새 버전이 반영됩니다. */
-var CACHE = 'dst-v10';
+var CACHE = 'dst-v11';
 var CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './cars/lv01.webp', './cars/lv02.webp', './cars/lv03.webp', './cars/lv04.webp', './cars/lv05.webp', './cars/lv06.webp', './cars/lv07.webp', './cars/lv08.webp', './cars/lv09.webp', './cars/lv10.webp', './cars/lv11.webp', './cars/lv12.webp'];
 
