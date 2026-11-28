@@ -983,6 +983,7 @@ svg{display:block;}
 .gshow{container-type:inline-size;}
 @container (max-width:420px){.gshow-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));}.gshow-grid i{min-height:34px;}.gshow-main .gshow-name{font-size:13px;}}
 @container (max-width:250px){.gshow-body{grid-template-columns:1fr;}.gshow-main{order:-1;}.gshow-main .gshow-stage{min-height:100px;}}
+.gar-sub{font-weight:400;color:var(--tx2);font-size:12.5px;}
 /* ══ 개발자 데모 모드 ══ */
 .gar-head{flex-wrap:wrap;}
 .dev-bar{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:700;color:var(--ora);background:var(--ora2,rgba(255,150,0,.12));border:1px dashed var(--ora);border-radius:8px;padding:5px 8px;}
@@ -1533,7 +1534,7 @@ svg{display:block;}
     <details class="help-sec"><summary>🏁 내 차고</summary><div class="help-body"><ul>
       <li>세차를 마칠 때마다 횟수가 쌓이고, 횟수에 따라 차고의 차가 경차부터 하이퍼카, 마지막에는 나만의 디테일링 샵까지 12단계로 바뀌어요. 세차설정 맨 위 카드를 누르면 전체 차고를 볼 수 있어요.</li>
       <li><b>1회로 인정되는 기준</b> — 코스 단계의 절반 이상을 완료하고, 일시정지를 뺀 실제 세차 시간이 20분 이상일 때 하루 1회까지 인정돼요. 세차 완료 화면에서 인정 여부를 알려줘요.</li>
-      <li>잠긴 차는 회색 실루엣으로 보이고, 바로 다음 차는 이름이 공개돼요. 기록을 지워도 쌓인 횟수는 줄지 않아요.</li>
+      <li>잠긴 차는 회색 실루엣으로 보이고, 바로 다음 등급은 이름이 공개돼요. 기록을 지워도 쌓인 횟수는 줄지 않아요.</li>
     </ul></div></details>
     <details class="help-sec"><summary>⏱ 세차타이머</summary><div class="help-body"><ul>
       <li><b>상단 현황</b> — 윗줄은 지금까지(예약 시간·지난 시간·진행), 아랫줄은 앞으로(전체 예상·남은 시간·끝나는 시각)예요. 지난 시간은 세차장 대여 시간 기준이라 일시정지한 시간도 포함하고, 아래에 실제 세차한 시간을 함께 보여 줘요. 걸리는 시간은 '2시간 25분'처럼, 시계 시각은 파란 칸에 '오전 12:27'처럼 보여 줘요. 예약 시간을 넣었다면 끝나는 시각 아래에 '대여 끝 25분 전'처럼 대여 시간 안에 끝나는지를 알려 줘요.</li>
@@ -2984,10 +2985,10 @@ function renderGarageCard(){
     h=gCarHTML(1,true)+'<div class="gar-body"><div class="gar-t">🏁 내 차고가 비어 있어요</div><div class="gar-s">세차를 1번 마치면 <b>첫 차</b>가 생겨요</div><div class="gar-bar"><i style="width:0%"></i></div></div>';
   }else{
     var cur=GARAGE[lv-1];
-    h=gCarHTML(lv,false)+'<div class="gar-body"><div class="gar-t"><span class="gar-lv">Lv.'+lv+'</span>'+cur.nm+' · '+cur.t+'</div>'
-     +'<div class="gar-s">'+(nx?'누적 '+g.n+'회 · 다음 차까지 <b>'+nx.left+'회</b>':'누적 '+g.n+'회 · <b>모든 차를 모았어요!</b>')+'</div>'
+    h=gCarHTML(lv,false)+'<div class="gar-body"><div class="gar-t"><span class="gar-lv">Lv.'+lv+'</span>'+cur.t+'<span class="gar-sub"> · '+cur.nm+'</span></div>'
+     +'<div class="gar-s">'+(nx?'누적 '+g.n+'회 · 다음 등급까지 <b>'+nx.left+'회</b>':'누적 '+g.n+'회 · <b>모든 차를 모았어요!</b>')+'</div>'
      +'<div class="gar-bar"><i style="width:'+(nx?nx.pct:100)+'%"></i></div></div>';
-    if(nx)h+='<div class="gar-next"><div class="gar-car lock"><img src="'+gImg(nx.lv)+'" alt=""><span class="q">?</span></div>다음 차</div>';
+    if(nx)h+='<div class="gar-next"><div class="gar-car lock"><img src="'+gImg(nx.lv)+'" alt=""><span class="q">?</span></div>다음 등급</div>';
   }
   el.innerHTML=h;
   try{renderGarageShow();}catch(e){}
@@ -2998,15 +2999,15 @@ function renderGarageShow(){
   var g=gLoad(),lv=gLevel(g.n),nx=gNextInfo(g.n),cur=lv?GARAGE[lv-1]:null;
   var tiles=GARAGE.map(function(x,i){var l=i+1,own=l<=lv,nxt=l===lv+1;
     return '<i class="'+(own?'own':'lock')+(l===lv?' cur':'')+(nxt?' nx':'')+'"><b><s>Lv.</s>'+l+'</b><em>'+(own?'✓':x.n+'회')+'</em><img src="'+gImg(l)+'" alt="" loading="lazy">'
-      +'<span class="nm">'+(own||nxt?x.nm:'???')+'</span><span class="tt">'+(own?x.t:x.n+'회에 공개')+'</span></i>';}).join('');
+      +'<span class="nm">'+(own||nxt?x.t:'???')+'</span><span class="tt">'+(own?x.nm:x.n+'회에 공개')+'</span></i>';}).join('');
   el.innerHTML='<div class="gshow-hd"><div class="t">🏁 내 차고</div><div class="more">전체 보기 ›</div></div>'
    +'<div class="gshow-body">'
    +'<div class="gshow-grid">'+tiles+'</div>'
    +'<div class="gshow-main">'
    +'<div class="gshow-stage'+(lv?'':' lock')+'"><span class="lv">'+(lv?'Lv.'+lv:'Lv.0')+'</span><img src="'+gImg(Math.max(lv,1))+'" alt=""></div>'
-   +'<div class="gshow-name">'+(lv?cur.nm:'아직 차가 없어요')+'<span>'+(lv?cur.t+' · ':'')+'누적 '+g.n+'회</span></div>'
+   +'<div class="gshow-name">'+(lv?cur.t:'아직 차가 없어요')+'<span>'+(lv?cur.nm+' · ':'')+'누적 '+g.n+'회</span></div>'
    +'<div class="gar-bar"><i style="width:'+(nx?nx.pct:100)+'%"></i></div>'
-   +'<div class="gshow-next">'+(nx?(lv?'다음 차':'첫 차')+'까지 <b>'+nx.left+'회</b>':'모든 차를 모았어요!')+'</div>'
+   +'<div class="gshow-next">'+(nx?(lv?'다음 등급':'첫 차')+'까지 <b>'+nx.left+'회</b>':'모든 차를 모았어요!')+'</div>'
    +'</div></div>';
 }
 
@@ -3082,12 +3083,12 @@ document.addEventListener('click',function(e){
 });
 function openGarage(){
   var g=gLoad(),lv=gLevel(g.n),nx=gNextInfo(g.n);
-  document.getElementById('gar-head').innerHTML=(devDemoOn()?'<div class="dev-bar"><span>🛠 개발자 데모 모드 · 차를 누르면 레벨업 화면 미리보기</span><button type="button" onclick="devDemoExit()">데모 종료</button></div>':'')+'<div class="big">'+g.n+'<span style="font-size:13px;font-weight:700;">회</span></div><div style="flex:1;min-width:0;"><div style="font-size:13.5px;font-weight:700;">'+(lv?'Lv.'+lv+' '+GARAGE[lv-1].t:'아직 차가 없어요')+'</div><div style="font-size:12px;color:var(--tx2);margin:3px 0 6px;">'+(nx?'다음 차까지 '+nx.left+'회 남았어요':'모든 차를 모았어요!')+'</div><div class="gar-bar"><i style="width:'+(nx?nx.pct:100)+'%"></i></div></div>';
+  document.getElementById('gar-head').innerHTML=(devDemoOn()?'<div class="dev-bar"><span>🛠 개발자 데모 모드 · 차를 누르면 레벨업 화면 미리보기</span><button type="button" onclick="devDemoExit()">데모 종료</button></div>':'')+'<div class="big">'+g.n+'<span style="font-size:13px;font-weight:700;">회</span></div><div style="flex:1;min-width:0;"><div style="font-size:13.5px;font-weight:700;">'+(lv?'Lv.'+lv+' '+GARAGE[lv-1].t:'아직 차가 없어요')+'</div><div style="font-size:12px;color:var(--tx2);margin:3px 0 6px;">'+(nx?'다음 등급까지 '+nx.left+'회 남았어요':'모든 차를 모았어요!')+'</div><div class="gar-bar"><i style="width:'+(nx?nx.pct:100)+'%"></i></div></div>';
   document.getElementById('gar-grid').innerHTML=GARAGE.map(function(x,i){
     var l=i+1,own=l<=lv,cur=l===lv,next=l===lv+1;
     var tag=cur?'<span class="tag">지금</span>':next?'<span class="tag">다음</span>':'';
     return '<div class="gar-cell'+(own?'':' lock')+(cur?' cur':'')+(next?' next':'')+'" data-lv="'+l+'"><span class="bd">Lv.'+l+'</span>'+tag
-      +'<div class="im"><img src="'+gImg(l)+'" alt="" loading="lazy"></div><div class="nm">'+(own||next?x.nm:'???')+'</div><div class="rq">'+(own?'획득 ✓':x.n+'회')+'</div></div>';
+      +'<div class="im"><img src="'+gImg(l)+'" alt="" loading="lazy"></div><div class="nm">'+(own||next?x.t:'???')+'</div><div class="rq">'+(own?x.nm+' ✓':x.n+'회')+'</div></div>';
   }).join('');
   openModal('garage-modal');
 }
@@ -3096,7 +3097,7 @@ function renderDoneGarage(res){
   var nx=gNextInfo(res.n),lv=gLevel(res.n),h;
   if(res.ok){
     h='<div class="dg-box ok">'+gCarHTML(Math.max(lv,1),!lv)+'<div class="gar-body"><div class="gar-t">🚗 세차 1회 인정! <span style="color:var(--acc);">누적 '+res.n+'회</span></div>'
-     +'<div class="gar-s">'+(nx?'다음 차('+nx.g.nm+')까지 <b>'+nx.left+'회</b>':'<b>모든 차를 모았어요!</b>')+'</div><div class="gar-bar"><i id="dg-bar" style="width:0%"></i></div></div></div>';
+     +'<div class="gar-s">'+(nx?'다음 등급('+nx.g.t+')까지 <b>'+nx.left+'회</b>':'<b>모든 차를 모았어요!</b>')+'</div><div class="gar-bar"><i id="dg-bar" style="width:0%"></i></div></div></div>';
   }else{
     var why=res.why==='day'?'오늘은 이미 1회 인정됐어요 (하루 1회)':res.why==='time'?'실제 세차 시간이 20분 이상일 때 인정돼요':'단계를 절반 이상 완료하면 인정돼요';
     h='<div class="dg-box">'+gCarHTML(Math.max(lv,1),!lv)+'<div class="gar-body"><div class="gar-t" style="color:var(--tx2);">이번 세차는 횟수에 안 들어가요</div><div class="gar-s">'+why+'</div></div></div>';
@@ -3110,11 +3111,11 @@ function lvupShow(lv){
   document.getElementById('lvup-k').textContent='LEVEL UP · Lv.'+lv;
   document.getElementById('lvup-t').textContent=lv===1?'첫 차가 생겼어요!':lv===GARAGE.length?'나만의 디테일링 샵을 열었어요!':'새 차가 차고에 들어왔어요!';
   var img=document.getElementById('lvup-img');img.style.animation='none';img.offsetWidth;img.style.animation='';img.src=gImg(lv);
-  document.getElementById('lvup-s').innerHTML='<b>'+x.nm+'</b> · '+x.t+'<br>누적 세차 '+x.n+'회 달성';
-  document.getElementById('lvup-next').innerHTML=nx?'<div class="gar-car lock" style="width:56px;height:28px;"><img src="'+gImg(lv+1)+'" alt=""></div>다음 차는 '+nx.n+'회에 공개돼요':'🏆 모든 차를 모았어요!';
+  document.getElementById('lvup-s').innerHTML='<b>'+x.t+'</b> · '+x.nm+'<br>누적 세차 '+x.n+'회 달성';
+  document.getElementById('lvup-next').innerHTML=nx?'<div class="gar-car lock" style="width:56px;height:28px;"><img src="'+gImg(lv+1)+'" alt=""></div>다음 등급('+nx.t+')은 '+nx.n+'회에 열려요':'🏆 모든 차를 모았어요!';
   document.getElementById('lvup-next').className='lvup-next';
   document.getElementById('lvup-ov').classList.add('show');
-  annSay&&annSay(lv===GARAGE.length?'축하합니다. 나만의 디테일링 샵을 열었습니다.':'축하합니다. 새 차, '+x.nm+'이 차고에 들어왔습니다.',true);
+  annSay&&annSay(lv===GARAGE.length?'축하합니다. 나만의 디테일링 샵을 열었습니다.':'축하합니다. '+x.t+' 등급이 되었습니다. 새 차가 차고에 들어왔습니다.',true);
 }
 function lvupClose(){document.getElementById('lvup-ov').classList.remove('show');renderGarageCard();}
 
@@ -4477,7 +4478,7 @@ function sendFeedback(){
 }
 /* 버전 표시·업데이트 확인
    ▼ 웹 파일을 고쳐 올릴 때: 아래 APP_BUILD와 version.json의 build를 같은 값으로 올려 주세요. */
-var APP_VER='1.0.30', APP_BUILD='20261128.30';
+var APP_VER='1.0.31', APP_BUILD='20261128.31';
 (function(){
   var last=0, remote=null, busy=false;
   function all(c){return Array.prototype.slice.call(document.querySelectorAll('.'+c));}
