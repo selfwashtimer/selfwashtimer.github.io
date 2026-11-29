@@ -1046,6 +1046,9 @@ svg{display:block;}
 .lvup-stage{position:relative;width:100%;height:120px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;border-radius:14px;background:radial-gradient(ellipse at 50% 85%,var(--acc2),transparent 70%);}
 .lvup-stage img{max-width:86%;max-height:112px;object-fit:contain;animation:lvDrive .8s cubic-bezier(.2,.9,.25,1) both;}
 .lvup-stage::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);animation:lvShine 1.1s .7s ease-out both;}
+/* Lv.12 디테일링 샵: 가운데에서 작게 → 크게 → 원래 크기 */
+.lvup-stage img.grow{transform-origin:50% 60%;animation:lvGrow 1.1s cubic-bezier(.25,.8,.3,1) both;}
+@keyframes lvGrow{0%{transform:scale(.15);opacity:0;}45%{transform:scale(1.18);opacity:1;}70%{transform:scale(.94);}85%{transform:scale(1.03);}100%{transform:scale(1);}}
 @keyframes lvDrive{from{transform:translateX(-120%);}to{transform:translateX(0);}}
 @keyframes lvShine{from{left:-60%;}to{left:130%;}}
 .lvup-s{font-size:13px;color:var(--tx2);line-height:1.5;}
@@ -3123,7 +3126,7 @@ function lvupShow(lv){
   var x=GARAGE[lv-1],nx=GARAGE[lv];
   document.getElementById('lvup-k').textContent='LEVEL UP · Lv.'+lv;
   document.getElementById('lvup-t').textContent=lv===1?'첫 차가 생겼어요!':lv===GARAGE.length?'나만의 디테일링 샵을 열었어요!':'새 차가 차고에 들어왔어요!';
-  var img=document.getElementById('lvup-img');img.style.animation='none';img.offsetWidth;img.style.animation='';img.src=gImg(lv);
+  var img=document.getElementById('lvup-img');img.classList.toggle('grow',lv===GARAGE.length);img.style.animation='none';img.offsetWidth;img.style.animation='';img.src=gImg(lv);
   document.getElementById('lvup-s').innerHTML='<b>'+x.t+'</b> · '+x.nm+'<br>누적 세차 '+x.n+'회 달성';
   document.getElementById('lvup-next').innerHTML=nx?'<div class="gar-car lock" style="width:56px;height:28px;"><img src="'+gImg(lv+1)+'" alt=""></div>다음 등급('+nx.t+')은 '+nx.n+'회에 열려요':'🏆 모든 차를 모았어요!';
   document.getElementById('lvup-next').className='lvup-next';
