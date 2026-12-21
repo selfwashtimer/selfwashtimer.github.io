@@ -2955,10 +2955,10 @@ function renderLogPanel(){
 
 /* ══ 내 차고: 세차 횟수에 따라 차가 바뀜 ══ */
 var K_GARAGE='dt_garage';
-/* ★ 비공개 테스트 기간 한정: 세차 1회 인정 최소 실세차 시간 60초=1분 (정식 출시 후 1200초=20분으로 되돌릴 것) */
-var GAR_MIN_SEC=60;
-/* ★ 비공개 테스트 기간 한정: 같은 날 인정 횟수 10회 (정식 출시 후 1로 되돌릴 것) */
-var GAR_DAY_MAX=10;
+/* 세차 1회 인정 최소 실세차 시간: 1200초=20분 */
+var GAR_MIN_SEC=1200;
+/* 같은 날 인정 횟수: 하루 1회 */
+var GAR_DAY_MAX=1;
 function gDayOk(g,d){if(d!==g.day){g.day=d;g.dc=1;return true;}var c=g.dc||1;if(c>=GAR_DAY_MAX)return false;g.dc=c+1;return true;}
 var GARAGE=[
  {n:1,nm:'경차',t:'세차 입문'},{n:3,nm:'해치백',t:'세차 견습'},{n:6,nm:'세단',t:'초보 디테일러'},
@@ -4499,7 +4499,7 @@ function sendFeedback(){
 }
 /* 버전 표시·업데이트 확인
    ▼ 웹 파일을 고쳐 올릴 때: 아래 APP_BUILD와 version.json의 build를 같은 값으로 올려 주세요. */
-var APP_VER='1.1.0', APP_BUILD='20261205.100';
+var APP_VER='1.1.1', APP_BUILD='20261221.100';
 (function(){
   var last=0, remote=null, busy=false;
   function all(c){return Array.prototype.slice.call(document.querySelectorAll('.'+c));}
