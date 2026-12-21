@@ -1501,7 +1501,7 @@ svg{display:block;}
     <div class="modal-title">🏁 내 차고</div>
     <div class="gar-head" id="gar-head"></div>
     <div class="gar-grid" id="gar-grid"></div>
-    <div class="gar-rule"><b>세차 1회 인정</b> · 단계 절반 이상 완료 · 일시정지 뺀 실제 세차 20분 이상 · 하루 1회</div>
+    <div class="gar-rule"><b>세차 1회 인정</b> · 단계 절반 이상 완료 · 일시정지 뺀 실제 세차 30분 이상 · 하루 3회</div>
     <button class="btn-primary" onclick="closeModal('garage-modal')">닫기</button>
   </div>
 </div>
@@ -1546,7 +1546,7 @@ svg{display:block;}
     </ul></div></details>
     <details class="help-sec"><summary>🏁 내 차고</summary><div class="help-body"><ul>
       <li>세차를 마칠 때마다 횟수가 쌓이고, 횟수에 따라 차고의 차가 경차부터 하이퍼카, 마지막에는 나만의 디테일링 샵까지 12단계로 바뀌어요. 세차설정 맨 위 카드를 누르면 전체 차고를 볼 수 있어요.</li>
-      <li><b>1회로 인정되는 기준</b> — 코스 단계의 절반 이상을 완료하고, 일시정지를 뺀 실제 세차 시간이 20분 이상일 때 하루 1회까지 인정돼요. 세차 완료 화면에서 인정 여부를 알려줘요.</li>
+      <li><b>1회로 인정되는 기준</b> — 코스 단계의 절반 이상을 완료하고, 일시정지를 뺀 실제 세차 시간이 30분 이상일 때 하루 3회까지 인정돼요. 세차 완료 화면에서 인정 여부를 알려줘요.</li>
       <li>잠긴 차는 회색 실루엣으로 보이고, 바로 다음 등급은 이름이 공개돼요. 기록을 지워도 쌓인 횟수는 줄지 않아요.</li>
     </ul></div></details>
     <details class="help-sec"><summary>⏱ 세차타이머</summary><div class="help-body"><ul>
@@ -1581,7 +1581,7 @@ svg{display:block;}
       <li><b>밝게를 골랐는데도 화면이 어두워요.</b> — 브라우저의 강제 다크 모드가 켜져 있으면 앱 설정보다 우선해요. 삼성 인터넷은 설정에서 '웹 콘텐츠에 강제 적용'(다크 모드 관련)을 꺼 주세요. 낮 야외에서는 '밝게'를 권장해요.</li>
       <li><b>화면을 나눠서 써도 되나요?</b> — 네. 분할 화면이나 폴드 화면처럼 폭이 바뀌어도 버튼이 자동으로 줄을 바꿔 배치돼요. 잘리는 곳이 있으면 문의로 알려주세요.</li>
       <li><b>글씨가 작아요.</b> — 설정 › 설정 › 🔠 글자 크기에서 '크게'나 '아주 크게'를 고르면 화면 전체가 함께 커져요.</li>
-      <li><b>차고 횟수가 안 올라요.</b> — 단계를 절반 이상 완료하고 실제 세차 시간이 20분 이상이어야 하며, 하루에 1회까지만 인정돼요. 세차 완료 화면에 인정되지 않은 이유가 표시돼요.</li>
+      <li><b>차고 횟수가 안 올라요.</b> — 단계를 절반 이상 완료하고 실제 세차 시간이 30분 이상이어야 하며, 하루에 3회까지만 인정돼요. 세차 완료 화면에 인정되지 않은 이유가 표시돼요.</li>
       <li><b>희석비가 제품 라벨과 달라요.</b> — 제품 라벨의 권장 비율이 우선이에요. 직접 입력하거나 문의로 알려주세요.</li>
     </ul></div></details>
     <div class="modal-actions"><button class="btn-sec" style="flex:1;" onclick="closeModal('help-modal')">닫기</button><button class="btn-primary" style="flex:1;" onclick="closeModal('help-modal');sendFeedback()">문의하기</button></div>
@@ -2955,10 +2955,10 @@ function renderLogPanel(){
 
 /* ══ 내 차고: 세차 횟수에 따라 차가 바뀜 ══ */
 var K_GARAGE='dt_garage';
-/* 세차 1회 인정 최소 실세차 시간: 1200초=20분 */
-var GAR_MIN_SEC=1200;
-/* 같은 날 인정 횟수: 하루 1회 */
-var GAR_DAY_MAX=1;
+/* 세차 1회 인정 최소 실세차 시간: 1800초=30분 */
+var GAR_MIN_SEC=1800;
+/* 같은 날 인정 횟수: 하루 3회 */
+var GAR_DAY_MAX=3;
 function gDayOk(g,d){if(d!==g.day){g.day=d;g.dc=1;return true;}var c=g.dc||1;if(c>=GAR_DAY_MAX)return false;g.dc=c+1;return true;}
 var GARAGE=[
  {n:1,nm:'경차',t:'세차 입문'},{n:3,nm:'해치백',t:'세차 견습'},{n:6,nm:'세단',t:'초보 디테일러'},
@@ -4499,7 +4499,7 @@ function sendFeedback(){
 }
 /* 버전 표시·업데이트 확인
    ▼ 웹 파일을 고쳐 올릴 때: 아래 APP_BUILD와 version.json의 build를 같은 값으로 올려 주세요. */
-var APP_VER='1.1.1', APP_BUILD='20261221.100';
+var APP_VER='1.1.2', APP_BUILD='20261221.200';
 (function(){
   var last=0, remote=null, busy=false;
   function all(c){return Array.prototype.slice.call(document.querySelectorAll('.'+c));}
