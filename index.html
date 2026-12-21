@@ -1033,7 +1033,7 @@ svg{display:block;}
 .gar-cell.lock .nm{color:var(--tx3);}
 .gar-head{display:flex;align-items:center;gap:12px;background:var(--s2);border-radius:12px;padding:12px;}
 .gar-head .big{font-size:26px;font-weight:800;font-family:var(--mono);color:var(--acc);line-height:1;}
-.gar-rule{font-size:11.5px;color:var(--tx2);background:var(--s2);border-radius:10px;padding:10px 12px;line-height:1.65;}
+.gar-rule{font-size:11.5px;color:var(--tx2);background:var(--s2);border-radius:10px;padding:10px 12px;line-height:1.65;word-break:keep-all;}
 #done-garage{width:100%;max-width:420px;display:none;}
 .dg-box{background:var(--s1);border:1.5px solid var(--b2);border-radius:var(--rl);padding:10px 12px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);}
 .dg-box.ok{border-color:var(--acc);}
@@ -4499,7 +4499,7 @@ function sendFeedback(){
 }
 /* 버전 표시·업데이트 확인
    ▼ 웹 파일을 고쳐 올릴 때: 아래 APP_BUILD와 version.json의 build를 같은 값으로 올려 주세요. */
-var APP_VER='1.1.2', APP_BUILD='20261221.200';
+var APP_VER='1.1.3', APP_BUILD='20261221.300';
 (function(){
   var last=0, remote=null, busy=false;
   function all(c){return Array.prototype.slice.call(document.querySelectorAll('.'+c));}
