@@ -3973,7 +3973,7 @@ var SHOP_CONFIG={
   washes:[
     {icon:'🚿',name:'워시존',desc:'셀프세차 브랜드 · 앱으로 베이 예약, 전국 지점',links:[
       {t:'홈페이지',u:'https://www.washzone.co.kr'},{t:'지점·예약',u:'https://www.washzone.shop/?cd=branch'},
-      {t:'Android 앱',u:'https://play.google.com/store/apps/details?id=kr.co.washzone.washzonegarage',app:true},
+      {t:'Android 앱',u:'https://play.google.com/store/search?q='+encodeURIComponent('워시존')+'&c=apps',app:true},
       {t:'iPhone 앱',u:'https://apps.apple.com/kr/app/id1463357822',app:true}]},
     {icon:'🚘',name:'오토스테이',desc:'노터치 자동세차 · 월 구독형',links:[
       {t:'홈페이지',u:'https://www.autostay.co.kr'},
@@ -4499,7 +4499,7 @@ function sendFeedback(){
 }
 /* 버전 표시·업데이트 확인
    ▼ 웹 파일을 고쳐 올릴 때: 아래 APP_BUILD와 version.json의 build를 같은 값으로 올려 주세요. */
-var APP_VER='1.1.3', APP_BUILD='20261221.300';
+var APP_VER='1.1.4', APP_BUILD='20261222.100';
 (function(){
   var last=0, remote=null, busy=false;
   function all(c){return Array.prototype.slice.call(document.querySelectorAll('.'+c));}
