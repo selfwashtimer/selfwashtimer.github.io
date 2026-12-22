@@ -1469,7 +1469,7 @@ svg{display:block;}
         <button type="button" class="fb-type" data-t="기타 문의">💬 기타</button>
       </div>
       <div class="io-actions"><button class="btn-primary" onclick="sendFeedback()">메일로 보내기</button></div>
-      <div class="io-desc" style="font-size:11px;">받는 주소: selfwashtimer.help@gmail.com</div>
+      <div class="io-desc" style="font-size:11px;">받는 주소: dailyhelper.apps@gmail.com</div>
     </div>
 
     <div class="io-box">
@@ -3574,7 +3574,7 @@ function catRequest(){
   var q=(document.getElementById('pm-prod').value||'').trim();
   var sub='[제품 등록 요청] '+q;
   var body='제품명: '+q+'\n희석비(알고 있다면): \n판매 페이지 주소(있다면): \n';
-  openExt('mailto:selfwashtimer.help@gmail.com?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body));
+  openExt('mailto:dailyhelper.apps@gmail.com?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body));
 }
 function catBind(){
   var inp=document.getElementById('pm-prod');if(!inp||inp.dataset.cat)return;inp.dataset.cat='1';
@@ -3958,7 +3958,7 @@ function endFromBanner(){
    - showEmptySlot : 배너가 없을 때 '광고·제휴 배너 영역' 안내를 보일지 여부 */
 var SHOP_CONFIG={
   utm:'selfwashtimer',
-  contact:'mailto:selfwashtimer.help@gmail.com',
+  contact:'mailto:dailyhelper.apps@gmail.com',
   showEmptySlot:false,
   banners:[
     /* 예시
@@ -4494,12 +4494,12 @@ function sendFeedback(){
     '약제·세차장 추가 요청':'■ 제품명 또는 업체명:\n\n■ 희석비 / 링크 (아시는 경우):\n',
     '기타 문의':'■ 내용:\n'};
   var body=(tpl[t]||tpl['기타 문의'])+'\n\n──────────\n앱 버전: v'+APP_VER+' ('+APP_BUILD+') · '+mode+'\n기기: '+(dev||'-')+' / '+(os||'-')+'\n화면: '+screen.width+'×'+screen.height;
-  var url='mailto:selfwashtimer.help@gmail.com?subject='+encodeURIComponent('[셀프세차 도우미] '+t)+'&body='+encodeURIComponent(body);
+  var url='mailto:dailyhelper.apps@gmail.com?subject='+encodeURIComponent('[셀프세차 도우미] '+t)+'&body='+encodeURIComponent(body);
   var a=document.createElement('a');a.href=url;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
 }
 /* 버전 표시·업데이트 확인
    ▼ 웹 파일을 고쳐 올릴 때: 아래 APP_BUILD와 version.json의 build를 같은 값으로 올려 주세요. */
-var APP_VER='1.1.4', APP_BUILD='20261222.100';
+var APP_VER='1.1.5', APP_BUILD='20261222.200';
 (function(){
   var last=0, remote=null, busy=false;
   function all(c){return Array.prototype.slice.call(document.querySelectorAll('.'+c));}
