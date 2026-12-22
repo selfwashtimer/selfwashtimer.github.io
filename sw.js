@@ -1,6 +1,6 @@
 /* 디테일링 셀프세차 타이머 — 오프라인 캐시
    앱을 고칠 때마다 CACHE 버전 숫자를 올려야 사용자 기기에 새 버전이 반영됩니다. */
-var CACHE = 'dst-v19';
+var CACHE = 'dst-v20';
 var CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './cars/lv01.webp', './cars/lv02.webp', './cars/lv03.webp', './cars/lv04.webp', './cars/lv05.webp', './cars/lv06.webp', './cars/lv07.webp', './cars/lv08.webp', './cars/lv09.webp', './cars/lv10.webp', './cars/lv11.webp', './cars/lv12.webp'];
 
@@ -21,10 +21,15 @@ self.addEventListener('fetch', function (e) {
 
   /* 앱 화면: 네트워크 우선(새 버전 반영) → 실패 시 캐시 (세차장 신호 약할 때) */
   if (req.mode === 'navigate') {
+    /* 개인정보처리방침 등 다른 페이지가 앱 화면(index.html) 캐시를 덮어쓰지 않도록 구분 */
+    var isApp = /\/(index\.html)?$/.test(url.pathname);
+    var key = isApp ? './index.html' : req;
     e.respondWith(fetch(req).then(function (res) {
-      var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
+      if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(key, copy); }); }
       return res;
-    }).catch(function () { return caches.match('./index.html'); }));
+    }).catch(function () {
+      return caches.match(key).then(function (hit) { return hit || caches.match('./index.html'); });
+    }));
     return;
   }
 
